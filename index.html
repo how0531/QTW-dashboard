@@ -30,7 +30,7 @@
     --accent: #d9a84e; --accent-soft: rgba(217,168,78,.13); --link: #ecc06b; --glow: rgba(217,168,78,.24);
     --up: #f87171; --down: #4ade80; --grid: #182130; --zero: #4b5568; --seg-on: #2b3650; --peak: #fff3d6;
     --bad-bg: rgba(248,113,113,.14); --bad: #fca5a5;
-    --warn: #fbbf24; --warn-bg: rgba(251,191,36,.14); --danger: #fb7185; --danger-bg: rgba(251,113,133,.16);
+    --warn: #fbbf24; --warn-bg: rgba(251,191,36,.14); --warn-ink: #1c1400;
     --tip-shadow: 0 8px 24px rgba(0,0,0,.5);
     --font: "Fira Sans", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
     --serif: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
@@ -45,7 +45,7 @@
     --accent: #9a6b12; --accent-soft: rgba(154,107,18,.10); --link: #7a5310; --glow: rgba(154,107,18,.16);
     --up: #dc2626; --down: #15803d; --grid: #eceef2; --zero: #9aa3b2; --seg-on: #ffffff; --peak: #1f2a44;
     --bad-bg: #fee2e2; --bad: #991b1b;
-    --warn: #a16207; --warn-bg: #fef3c7; --danger: #be123c; --danger-bg: #ffe4e6;
+    --warn: #a16207; --warn-bg: #fef3c7; --warn-ink: #ffffff;
     --tip-shadow: 0 8px 24px rgba(15,23,42,.12);
     color-scheme: light;
   }
@@ -118,9 +118,11 @@
   /* 風控燈號：安全（灰點）、需注意（黃）、危險（紅底＋驚嘆號），一定配文字，不只靠顏色 */
   .risk { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; white-space: nowrap; color: var(--muted); }
   .risk::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: .7; }
-  .risk.lv1 { color: var(--warn); } .risk.lv1::before { opacity: 1; }
-  .risk.lv2 { color: var(--danger); background: var(--danger-bg); padding: 1px 7px 1px 5px; border-radius: 5px; }
-  .risk.lv2::before { content: "!"; width: 13px; height: 13px; display: inline-grid; place-items: center; font-size: 10px; font-weight: 800; color: var(--surface); background: var(--danger); opacity: 1; }
+  /* 風控用琥珀色，紅綠只留給報酬：需注意＝外框，危險＝實底加驚嘆號 */
+  .risk.lv1, .risk.lv2 { padding: 1px 7px 1px 5px; border-radius: 5px; }
+  .risk.lv1 { color: var(--warn); box-shadow: inset 0 0 0 1px var(--warn); } .risk.lv1::before { opacity: 1; }
+  .risk.lv2 { color: var(--warn-ink); background: var(--warn); }
+  .risk.lv2::before { content: "!"; width: 13px; height: 13px; display: inline-grid; place-items: center; font-size: 10px; font-weight: 800; color: var(--warn); background: var(--warn-ink); opacity: 1; }
   .kpi-v.risk-v { font-size: 17px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
   .kpi-lead { background: radial-gradient(140% 160% at 0% 0%, var(--glow), var(--accent-soft) 55%, transparent); border-radius: var(--radius) 0 0 var(--radius); }
   .lead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
@@ -245,6 +247,9 @@
   .filter { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 6px; border: 1px solid var(--border); background: var(--raised); color: var(--link); cursor: pointer; font-size: 13px; font-weight: 500; }
   .empty-row td { height: 44px; color: var(--muted); font-family: var(--font); font-weight: 400; text-align: left; letter-spacing: 0; }
   td .risk { margin-left: 8px; vertical-align: 1px; }
+  .nw { white-space: nowrap; }
+  tr.has-sub > td.dsk { vertical-align: baseline; height: auto; padding-top: 7px; padding-bottom: 7px; }
+  tr.has-sub > td.chev { vertical-align: middle; }
   /* 收起來的區塊：點標題才展開 */
   .fold > summary { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; padding: 14px var(--pad); min-height: var(--hit); cursor: pointer; list-style: none; }
   .fold > summary::-webkit-details-marker { display: none; }
@@ -394,7 +399,7 @@
     <div class="card-h"><h2 id="st-h">各策略</h2><span class="meta">點一列看每趟進出場</span></div>
     <div class="tbl-wrap">
       <table>
-        <thead><tr><th>名稱</th><th>趟數</th><th>勝率</th><th>累積報酬</th><th>持倉</th><th class="chev"></th></tr></thead>
+        <thead><tr><th>名稱</th><th>趟數</th><th title="累積報酬 ÷ 趟數">平均每趟</th><th>累積報酬</th><th>持倉</th><th class="chev"></th></tr></thead>
         <tbody class="pick" id="st-body"></tbody>
       </table>
     </div>
@@ -450,7 +455,7 @@
       <div class="card-h"><h2 id="d-mem-h">成員策略</h2><span class="meta">線條樣式對應走勢圖上的細線，點一列看那支策略</span></div>
       <div class="tbl-wrap">
         <table>
-          <thead><tr><th>策略</th><th>趟數</th><th>勝率</th><th>累積報酬</th><th>持倉</th><th class="chev"></th></tr></thead>
+          <thead><tr><th>策略</th><th>趟數</th><th title="累積報酬 ÷ 趟數">平均每趟</th><th>累積報酬</th><th>持倉</th><th class="chev"></th></tr></thead>
           <tbody class="pick" id="d-mem-body"></tbody>
         </table>
       </div>
@@ -621,12 +626,12 @@
   const limitPct = (v) => (v == null || !Number(v) ? null : Math.abs(Math.abs(v) > 1 ? v / 100 : v));
   const RISK_L = ['安全', '需注意', '危險'];
   // 危險：到上限；需注意：回撤到上限的一半，或再虧一趟就到連虧上限
-  // 距高點＝已實現累積的最高點 到 現在（已實現＋持倉未實現）差多少：持倉還沒出場的虧損也要算進去
+  // 距高點＝已實現累積離最高點多少（和走勢圖同一個），再加上持倉中虧損的部分；持倉的帳面獲利不抵
   const riskOf = (s) => {
     if (!s.n && !s.pos) return null;
-    const dd = Math.max(0, -(s.nowDD || 0) - (s.unr || 0)), run = s.streak && s.streak.w < 0 ? s.streak.n : 0;
+    const dd = Math.max(0, -(s.nowDD || 0) - (s.unrLoss || 0)), run = s.streak && s.streak.w < 0 ? s.streak.n : 0;
     const lv = dd >= s.ddLim - 1e-9 || run >= s.stLim ? 2 : dd >= s.ddLim / 2 - 1e-9 || (s.stLim >= 3 && run >= s.stLim - 1) ? 1 : 0;
-    return { lv, label: RISK_L[lv], dd, run, text: `距高點 ${F.pct(-dd)}${s.pos ? '（含持倉）' : ''}／上限 ${Math.round(s.ddLim * 1000) / 10}%・連虧 ${run}／${s.stLim} 趟` };
+    return { lv, label: RISK_L[lv], dd, run, text: `距高點 ${F.pct(-dd)}${s.unrLoss < 0 ? '（含持倉虧損）' : ''}／上限 ${Math.round(s.ddLim * 1000) / 10}%・連虧 ${run}／${s.stLim} 趟` };
   };
   const riskTag = (r) => { if (!r) return el('span', 'meta', '—'); const t = el('span', 'risk lv' + r.lv, r.label); t.title = r.text; return t; };
   const ratio = (v) => (v == null || v === Infinity ? '—' : v.toFixed(2));
@@ -651,7 +656,7 @@
       return {
         n, w: wl.filter((v) => v > 0).length, l: wl.filter((v) => v < 0).length, t: wl.filter((v) => !v).length,
         ret, ...tradeStats(ts),
-        pos: ps.length, unr: d3.sum(ps, (p) => p.unrealized_pct || 0),
+        pos: ps.length, unr: d3.sum(ps, (p) => p.unrealized_pct || 0), unrLoss: d3.sum(ps, (p) => Math.min(0, p.unrealized_pct || 0)),
       };
     };
     const strat = rows.map((r) => {
@@ -750,7 +755,7 @@
     const add = (t, cls) => s.appendChild(cls ? el('span', cls, t) : document.createTextNode(t));
     add('已實現，'); add(F.int(k.n), 'n'); add(' 趟');
     if (M.dates.length) { add('・' + F.day(M.dates[0]) + ' 到 ' + F.day(M.dates[M.dates.length - 1])); }
-    highLine(s, M.total, M.dates);
+    withPos(s, k.ret, k.unr, k.pos, M.lastPosDate);
   };
   // 創新高：累積報酬比之前每一天都高（而且大於 0）的那幾天
   const highsOf = (v) => { const out = []; let top = 0; v.forEach((x, i) => { if (x > top + 1e-9) { out.push(i); top = x; } }); return out; };
@@ -798,12 +803,11 @@
       note: o.note && ((i) => o.note(P.groups[i])),
     });
   };
-  const highLine = (box, v, dates) => {
-    const hs = highsOf(v);
-    if (!hs.length) return;
-    const line = el('span', 'hl'), last = hs[hs.length - 1];
-    if (last === v.length - 1) { line.appendChild(el('span', 'hi-tag', '創新高')); line.appendChild(document.createTextNode(' ' + F.day(dates[last]) + ' 收盤')); }
-    else { line.appendChild(document.createTextNode('高點 ')); line.appendChild(el('span', 'n', F.pct(v[last]))); line.appendChild(document.createTextNode('（' + F.day(dates[last]) + '），距高點 ')); line.appendChild(el('span', 'n', F.pct(v[v.length - 1] - v[last]))); }
+  // 大數字下面一行：含持倉＝已實現加上持倉各檔未實現（同一套直接相加），有持倉才寫
+  const withPos = (box, ret, unr, pos, date) => {
+    if (!pos) return;
+    const line = el('span', 'hl');
+    line.append('含持倉 ', el('span', 'n', F.pct(ret + unr)), date ? '（' + F.day(date) + ' 收盤）' : '');
     box.appendChild(line);
   };
 
@@ -824,7 +828,9 @@
     if (!rs.length) kr.textContent = '—';
     else if (!bad.length) kr.appendChild(riskTag({ lv: 0, label: '全部安全', text: rs.length + ' 支有交易或持倉的策略都在上限內' }));
     else [2, 1].forEach((lv) => { const c = bad.filter((s) => s.risk.lv === lv).length; if (c) kr.appendChild(riskTag({ lv, label: c + ' 支' + RISK_L[lv], text: '' })); });
-    $('k-risk-s').textContent = bad.length ? bad.map((s) => s.short).join('、') : rs.length ? rs.length + ' 支有交易或持倉的都在上限內' : '';
+    // 名字只列最嚴重那一級，最多 3 個
+    const worst = bad.length ? bad.filter((s) => s.risk.lv === bad[0].risk.lv).map((s) => s.short) : [];
+    $('k-risk-s').textContent = worst.length ? worst.slice(0, 3).join('、') + (worst.length > 3 ? ` 等 ${worst.length} 支` : '') : rs.length ? rs.length + ' 支有交易或持倉的都在上限內' : '';
     const chk = $('k-check'); const s = k.check;
     chk.textContent = '和電腦資料核對：' + s + '。'; chk.className = s === '不一致' ? 'bad-t' : '';
   };
@@ -848,8 +854,6 @@
       h.setAttribute('aria-pressed', String(allOn));
       h.title = allOn ? '關掉這一類' : '打開這一類';
       h.appendChild(el('span', null, cat));
-      const sum = d3.sum(live, (s) => s.ret);
-      h.appendChild(el('span', 'n ' + F.tone(sum), F.pct(sum)));
       h.addEventListener('click', () => { live.forEach((s) => (allOn ? hidden.add(s.name) : hidden.delete(s.name))); saveHidden(); renderToggles(); renderChart(); });
       g.appendChild(h);
       live.forEach((s) => {
@@ -1244,11 +1248,10 @@
     g.append('text').attr('x', W - m.r).attr('y', y(1) - 6).attr('text-anchor', 'end').attr('font-size', 11).style('font-family', 'var(--font)').attr('fill', col('--muted')).text('1＝打平');
     g.append('text').attr('x', m.l).attr('y', H - 8).attr('text-anchor', 'start').attr('font-size', 11).style('font-family', 'var(--font)').attr('fill', col('--faint')).attr('dx', -m.l + 2).text('勝率');
     // 大的先畫，小的疊在上面才點得到
-    const risky = { 1: col('--warn'), 2: col('--danger') };
     const bs = g.append('g').selectAll('g.b').data(data.slice().sort((a, b) => b.s.n - a.s.n)).join('g').attr('class', 'b')
       .attr('tabindex', 0).attr('role', 'link').attr('aria-label', (d) => `${d.s.short}：勝率 ${F.rate(d.win)}，獲利因子 ${d.pf === Infinity ? '無虧損' : ratio(d.pf)}，${d.s.n} 趟，累積 ${F.pct(d.s.ret)}${d.s.risk ? '，風控' + d.s.risk.label : ''}。按 Enter 看明細`)
       .attr('transform', (d) => `translate(${x(d.win)},${yOf(d)})`);
-    bs.filter((d) => d.s.risk && d.s.risk.lv).append('circle').attr('r', (d) => Math.max(6, r(d.s.n)) + 4).attr('fill', 'none').attr('stroke', (d) => risky[d.s.risk.lv]).attr('stroke-width', 1.5).attr('stroke-dasharray', '3 3');
+    bs.filter((d) => d.s.risk && d.s.risk.lv).append('circle').attr('r', (d) => Math.max(6, r(d.s.n)) + 4).attr('fill', 'none').attr('stroke', col('--warn')).attr('stroke-width', (d) => (d.s.risk.lv === 2 ? 2 : 1.5)).attr('stroke-dasharray', (d) => (d.s.risk.lv === 2 ? null : '3 3'));
     // 透明的大圈：小泡泡手機也點得到（至少 44px）
     bs.append('circle').attr('r', (d) => Math.max(22, r(d.s.n) + 6)).attr('fill', 'transparent');
     bs.append('circle').attr('class', 'ring-f').attr('r', (d) => Math.max(6, r(d.s.n)) + 7).attr('fill', 'none').attr('stroke', col('--link')).attr('stroke-width', 2);
@@ -1276,35 +1279,32 @@
     const tb = $('st-body'); tb.replaceChildren();
     $('st-h').textContent = M.ports.length ? '投組與策略' : '各策略';
     $('foot-port').hidden = !M.ports.length;
-    // 分類標題列；投組那一列不放小計（同一支策略可以在兩組裡，加起來會重複）
-    const head = (label, items) => {
-      const h = el('tr', 'cat'), n = d3.sum(items || [], (s) => s.n), ret = d3.sum(items || [], (s) => s.ret);
-      td(h, label, 'dsk'); td(h, items ? F.int(n) : '', 'dsk'); td(h, items ? (n ? F.rate(d3.sum(items, (s) => s.w) / n) : '—') : '', 'dsk');
-      td(h, items ? F.pct(ret) : '', 'dsk ' + (items ? F.tone(ret) : '')); td(h, items ? F.int(d3.sum(items, (s) => s.pos)) : '', 'dsk');
-      td(h, label, 'mob l'); td(h, items ? F.pct(ret) : '', 'mob ' + (items ? F.tone(ret) : '')); td(h, '', 'chev');
-      tb.appendChild(h);
-    };
-    if (M.ports.length) { head(`投組（${M.ports.length} 組）`); M.ports.forEach((p) => tb.appendChild(rowOf(p))); }
-    const inPort = new Set(M.ports.flatMap((p) => [...p.has]));
+    // 分類標題列只寫名稱，不放小計（小計扣掉投組成員後容易誤讀）
+    const head = (label) => { const h = el('tr', 'cat'); td(h, label, 'dsk').colSpan = 6; td(h, label, 'mob l').colSpan = 3; tb.appendChild(h); };
+    if (M.ports.length) { head('投組'); M.ports.forEach((p) => tb.appendChild(rowOf(p))); }
+    const inPort = new Set(M.ports.flatMap((p) => [...p.has])), quiet = [];
     ordered().forEach(({ cat, items: all }) => {
-      const items = all.filter((s) => !inPort.has(s.name));
-      if (!items.length) return;
-      head(`${cat}（${items.length} 支${items.length < all.length ? '，不含投組成員' : ''}）`, items);
-      const quiet = items.filter((s) => !s.n && !s.pos);
-      items.filter((s) => s.n || s.pos).forEach((s) => tb.appendChild(rowOf(s)));
-      if (quiet.length) {
-        const q = el('tr', 'quiet');
-        const c = el('td', 't'); c.colSpan = 6;
-        c.appendChild(el('span', 'q-l', `還沒有交易（${quiet.length} 支）`));
-        quiet.forEach((s) => { const n = el('span', 'q-n', s.short); n.title = s.name; if (s.status && s.status !== '啟用') n.appendChild(el('span', 'tag', s.status)); c.appendChild(n); });
-        q.appendChild(c); tb.appendChild(q);
-      }
+      const live = all.filter((s) => !inPort.has(s.name) && (s.n || s.pos));
+      quiet.push(...all.filter((s) => !inPort.has(s.name) && !s.n && !s.pos));
+      if (!live.length) return;
+      head(cat);
+      live.forEach((s) => tb.appendChild(rowOf(s)));
     });
+    // 還沒有交易的合成最後一行，點開才列名稱
+    if (quiet.length) {
+      const q = el('tr', 'quiet'), c = el('td', 't'); c.colSpan = 6;
+      const b = el('button', 'link', `另有 ${quiet.length} 支還沒有交易`); b.type = 'button'; b.setAttribute('aria-expanded', String(quietOpen));
+      b.addEventListener('click', () => { quietOpen = !quietOpen; renderStrategies(); const nb = $('st-body').querySelector('tr.quiet button'); if (nb) nb.focus(); });
+      c.appendChild(b);
+      if (quietOpen) quiet.forEach((s) => { const n = el('span', 'q-n', s.short); n.title = s.name; if (s.status && s.status !== '啟用') n.appendChild(el('span', 'tag', s.status)); c.appendChild(n); });
+      q.appendChild(c); tb.appendChild(q);
+    }
   };
+  let quietOpen = false;
   const memberText = (p) => p.members.map((m) => m.short).join('＋');
   // 畫面上的策略名稱：簡稱撞名時 build() 會改用全名，這裡跟著用
   const nameOf = (n) => (M.strat.find((x) => x.name === n) || {}).short || shortOf(n || '');
-  // 一列策略或一列投組：名稱（需注意、危險才亮燈）、趟數、勝率、累積報酬、持倉。sw：名稱前面放走勢圖的線條樣式
+  // 一列策略或一列投組：名稱（需注意、危險才亮燈）、趟數、平均每趟、累積報酬（有持倉時下面寫含持倉）、持倉。sw：名稱前面放走勢圖的線條樣式
   const rowOf = (s, sw) => {
     const tr = el('tr', 'row'); tr.tabIndex = 0; tr.dataset.strategy = s.name; tr.title = s.name + (s.port ? '：看成員和每趟進出場' : '：看股票和每趟進出場');
     if (s.status === '停用' || (!s.n && !s.pos)) tr.classList.add('off');
@@ -1318,13 +1318,17 @@
     };
     const c = el('td', 't dsk' + (s.port ? ' two' : '')); c.appendChild(name()); if (s.port) c.appendChild(el('span', 'sub', memberText(s))); tr.appendChild(c);
     td(tr, F.int(s.n), 'dsk');
-    td(tr, s.n ? F.rate(s.w / s.n) : '—', 'dsk').title = s.n ? `${s.w} 勝 ${s.l} 負${s.t ? ' ' + s.t + ' 平' : ''}` : '';
-    td(tr, F.pct(s.ret), 'dsk ' + F.tone(s.ret));
+    td(tr, s.n ? F.pct(s.ret / s.n) : '—', 'dsk').title = s.n ? `勝率 ${F.rate(s.w / s.n)}（${s.w} 勝 ${s.l} 負${s.t ? ' ' + s.t + ' 平' : ''}）` : '';
+    const withP = s.pos && Math.abs(s.unr) > 1e-9 ? '含持倉 ' + F.pct(s.ret + s.unr) : null;
+    if (withP) tr.classList.add('has-sub');
+    two(tr, F.pct(s.ret), withP, 'dsk ' + F.tone(s.ret));
     td(tr, F.int(s.pos), 'dsk').title = s.pos ? '未實現 ' + F.pct(s.unr) : '';
     // 手機：兩行
     const mc = el('td', 'mob l t two'); mc.appendChild(name());
     if (s.port) mc.appendChild(el('span', 'sub', memberText(s)));
-    mc.appendChild(el('span', 'sub', s.n || s.pos ? `${s.n} 趟${s.n ? '・勝率 ' + F.rate(s.w / s.n) : ''}${s.pos ? '・持倉 ' + s.pos : ''}` : '還沒有交易'));
+    // 第二行每一段不從中間斷開；手機的含持倉放這裡，右欄才不會擠掉名稱
+    const parts = s.n || s.pos ? [s.n + ' 趟', s.n ? '每趟 ' + F.pct(s.ret / s.n) : null, s.pos ? '持倉 ' + s.pos : null, withP].filter(Boolean) : ['還沒有交易'];
+    const sub = el('span', 'sub'); parts.forEach((t, i) => { if (i) sub.append('・'); sub.appendChild(el('span', 'nw', t)); }); mc.appendChild(sub);
     tr.appendChild(mc);
     td(tr, F.pct(s.ret), 'mob ' + F.tone(s.ret));
     td(tr, '', 'chev').appendChild(chev());
@@ -1477,16 +1481,16 @@
     const row = (label, value, tone, small) => { const d = el('div'); d.appendChild(el('dt', null, label)); const v = el('dd', tone || null, value); if (small) v.appendChild(el('small', null, small)); d.appendChild(v); kv.appendChild(d); };
     const unr = d3.sum(pos, (p) => p.unrealized_pct || 0);
     // 風控燈號放最上面：危險、需注意的一眼看到
-    if (s.risk) { const d = el('div', 'kv-risk'); d.appendChild(el('dt', null, '風控')); const v = el('dd'); v.appendChild(riskTag(s.risk)); v.appendChild(el('small', null, s.risk.text)); d.appendChild(v); kv.appendChild(d); }
+    if (s.risk) { const d = el('div', 'kv-risk'); d.appendChild(el('dt', null, '風控')); const v = el('dd'); v.appendChild(riskTag(s.risk)); const sm = el('small'); s.risk.text.split(/(／(?=上限)|・)/).forEach((t, i) => sm.appendChild(i % 2 ? document.createTextNode(t) : el('span', 'nw', t))); v.appendChild(sm); d.appendChild(v); kv.appendChild(d); }
+    row('平均每趟', trips.length ? F.pct(ret / trips.length) : '—', trips.length ? F.tone(ret) : '', s.avgW != null || s.avgL != null ? `賺 ${s.avgW != null ? F.pct(s.avgW) : '—'}・賠 ${s.avgL != null ? F.pct(s.avgL) : '—'}` : '');
     row('勝率', trips.length ? F.rate(W / trips.length) : '—', '', trips.length ? `${W} 勝 ${L} 負${T ? ' ' + T + ' 平' : ''}` : '');
     row('獲利因子', trips.length ? (s.pf === Infinity ? '無虧損' : ratio(s.pf)) : '—', s.pf != null && s.pf !== Infinity ? (s.pf >= 1 ? 'up' : 'down') : '', s.payoff != null ? '賺賠比 ' + ratio(s.payoff) : '');
-    row('平均每趟', trips.length ? F.pct(ret / trips.length) : '—', trips.length ? F.tone(ret) : '', s.avgW != null || s.avgL != null ? `賺 ${s.avgW != null ? F.pct(s.avgW) : '—'}・賠 ${s.avgL != null ? F.pct(s.avgL) : '—'}` : '');
     row('連勝連敗', streakText(s.streak), s.streak ? (s.streak.w > 0 ? 'up' : 'down') : '', trips.length ? `最長 ${s.maxW} 連勝・${s.maxL} 連敗` : '');
     row('交易過的股票', F.int(dData.stocks.filter((o) => o.n).length), '', '檔');
     row('持倉', F.int(pos.length), '', pos.length ? '檔・未實現 ' + F.pct(unr) : '檔');
 
     let c = 0; const cum = dts.map((d) => (c += byDay.get(d).r));
-    highLine(ls, cum, dts);
+    withPos(ls, ret, unr, pos.length, M.lastPosDate);
     // 期間從這支策略自己最後一個出場日往回算
     const dFrom = () => { if (range === 'all' || !dts.length) return null; const last = new Date(dts[dts.length - 1] + 'T00:00:00Z'); return isoOf(range === 'ytd' ? new Date(Date.UTC(last.getUTCFullYear(), 0, 1)) : d3.utcMonth.offset(last, range === '1m' ? -1 : -3)); };
     // 投組：每支成員自己的累積報酬疊成細線，看得出是誰貢獻的
@@ -1599,19 +1603,19 @@
       const s = subj(cur); if (!s) return null;
       const trips = M.trips.filter(inSubj(s)), dts = [...new Set(trips.map((t) => t.d))].sort();
       const byD = d3.rollup(trips, (v) => d3.sum(v, (t) => t.return_pct || 0), (t) => t.d); let c = 0;
-      return { title: s.short, sub: s.cat, dates: dts, v: dts.map((d) => (c += byD.get(d))), n: s.n, w: s.w, l: s.l, pf: s.pf, file: 'strategy' };
+      return { title: s.short, sub: s.cat, dates: dts, v: dts.map((d) => (c += byD.get(d))), n: s.n, w: s.w, l: s.l, pf: s.pf, pos: s.pos, unr: s.unr, file: 'strategy' };
     }
     const k = M.kpi, W = d3.sum(M.strat, (s) => s.w), L = d3.sum(M.strat, (s) => s.l);
-    return { title: '總績效', sub: `${M.strat.filter((s) => s.n).length} 支策略有交易`, dates: M.dates, v: M.total, n: k.n, w: W, l: L, pf: k.pf, file: 'total' };
+    return { title: '總績效', sub: `${M.strat.filter((s) => s.n).length} 支策略有交易`, dates: M.dates, v: M.total, n: k.n, w: W, l: L, pf: k.pf, pos: k.pos, unr: k.unr, file: 'total' };
   };
   const drawCard = async (o) => {
     const Wc = 1080, Hc = 1350, P = 80, cv = document.createElement('canvas'); cv.width = Wc; cv.height = Hc;
     const c = cv.getContext('2d');
     const end = o.v.length ? o.v[o.v.length - 1] : 0, st = o.dates.length ? statsOf(o.dates, o.v) : null;
-    const hs = highsOf(o.v), lastHi = hs[hs.length - 1];
+    const hs = highsOf(o.v);
     const tone = (v) => (v > 0 ? CARD.up : v < 0 ? CARD.down : CARD.text);
     const range = o.dates.length ? F.day(o.dates[0]) + ' – ' + F.day(o.dates[o.dates.length - 1]) : '';
-    const hl = lastHi == null ? '' : lastHi === o.v.length - 1 ? F.day(o.dates[lastHi]) + ' 收盤創新高' : `高點 ${F.pct(o.v[lastHi])}（${F.day(o.dates[lastHi])}）・距高點 ${F.pct(end - o.v[lastHi])}`;
+    const hl = '已實現 ' + F.int(o.n) + ' 趟' + (o.pos ? '・含持倉 ' + F.pct(end + o.unr) + (M.lastPosDate ? '（' + F.day(M.lastPosDate) + ' 收盤）' : '') : '');
     const site = (location.host + location.pathname).replace(/\/(index\.html)?$/, '');
     const asof = o.dates.length ? o.dates[o.dates.length - 1].replace(/-/g, '/') : '';
     const texts = ['QTW 策略', o.title, o.sub, '累積報酬', hl, '勝率最大回撤獲利因子趟數勝負', '累積報酬＝每趟報酬直接相加，不是帳戶報酬率', '截至收盤', range].join('');
@@ -1627,7 +1631,7 @@
     if (o.sub) txt(o.sub, P, 270, 28, CARD.muted);
     txt('累積報酬', P, 350, 30, CARD.muted);
     txt(F.pct(end), P - 6, 500, 156, tone(end), 700, NUMF);
-    if (hl) txt(hl, P, 562, 30, lastHi === o.v.length - 1 ? CARD.peak : CARD.muted);
+    txt(hl, P, 562, 30, CARD.muted);
     // 四格數字
     const boxes = [['勝率', o.n ? F.rate(o.w / o.n) : '—', `${o.w} 勝 ${o.l} 負`, CARD.text], ['獲利因子', o.pf == null ? '—' : o.pf === Infinity ? '無虧損' : ratio(o.pf), '', o.pf != null && o.pf !== Infinity ? (o.pf >= 1 ? CARD.up : CARD.down) : CARD.text],
       ['最大回撤', st ? (st.maxDD < 0 ? F.pct(st.maxDD) : '0.00%') : '—', '', st && st.maxDD < 0 ? CARD.down : CARD.text], ['趟數', F.int(o.n), '', CARD.text]];
