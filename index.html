@@ -4,337 +4,376 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<meta name="color-scheme" content="dark light">
+<meta name="color-scheme" content="light dark">
 <title>QTW 策略績效</title>
 <script>
-  // 先決定深淺色再畫面，避免閃一下。預設深色（金融儀表板的建議），使用者切過就記住
+  // 先決定深淺色再畫面，避免閃一下。預設淺色（盤後白天看），使用者切過就記住
   (function () { var t = null; try { t = JSON.parse(localStorage.getItem('qtw-theme')); } catch (e) {}
-    document.documentElement.dataset.theme = t === 'light' ? 'light' : 'dark'; })();
+    document.documentElement.dataset.theme = t === 'dark' ? 'dark' : 'light'; })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Fira+Sans:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Noto+Serif+TC:wght@400;500;600;700&display=swap">
 <style>
   /*
-    設計系統（UI UX Pro Max：Financial Dashboard → Dark Mode (OLED) + Data-Dense Dashboard，輔以 Minimalism & Swiss Style）
-    - 主視覺「深海金」（11/8 使用者選 A）：深海藍底＋金色主色，總績效線、logo、累積報酬那格的光暈都用金色，和創新高點同一色系
-    - 預設深色，可切淺色；顏色用語意 token，元件裡不寫死色碼
-    - 字：標題用思源宋體（Noto Serif TC），數字用 Barlow（使用者 2026-12-02 指定；開等寬數字，欄位對齊不跳動），文字用 Fira Sans＋思源黑體
-    - 密度：間距 8 的倍數，卡片內距 16px，表格列高 40px（觸控 44px）
-    - 顏色只放在資料上：總績效用金色，各策略依分類分色系＋線條樣式，紅賺綠賠（台股慣例）只用在數字
+    設計系統「帳簿」（2026-12-02 使用者選定，取代深海金）
+    - 每天收盤是一次結帳：一頁對得上的帳。不用卡片框，區塊靠靛藍髮絲線和留白分開
+    - 紙白底、墨色數字、靛藍格線（帳簿原本的朱紅格線改靛藍，紅綠只留給賺賠），琥珀只給風控
+    - 兩種字：Barlow 管數字（等寬數字），思源宋體管所有中文
+    - 簽名：總數下方的靛藍結帳雙線；帳目每列一條同刻度小走勢
+    - 預設淺色（盤後在辦公室或白天看），可切夜間：墨底紙字，同一套規則
   */
   :root {
-    --ground: #060a12; --surface: #0c1320; --raised: #121b2c; --active: #1a2539;
-    --border: #1f2a3b; --rule: #151e2d; --control: #36435b;
-    --text: #f4f1ea; --muted: #a9b2c2; --faint: #8b95a8;
-    --accent: #d9a84e; --accent-soft: rgba(217,168,78,.13); --link: #ecc06b; --glow: rgba(217,168,78,.24);
-    --up: #f87171; --down: #4ade80; --grid: #182130; --zero: #4b5568; --seg-on: #2b3650; --peak: #fff3d6;
-    --bad-bg: rgba(248,113,113,.14); --bad: #fca5a5;
-    --warn: #fbbf24; --warn-bg: rgba(251,191,36,.14); --warn-ink: #1c1400;
-    --tip-shadow: 0 8px 24px rgba(0,0,0,.5);
-    --font: "Fira Sans", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
-    --serif: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
-    --num: "Barlow", "Fira Sans", system-ui, sans-serif;
-    --gap: 12px; --pad: 16px; --radius: 10px; --radius-control: 8px; --hit: 36px; --row: 40px;
-    color-scheme: dark;
-  }
-  :root[data-theme="light"] {
-    --ground: #f2f3f5; --surface: #ffffff; --raised: #f8f8fa; --active: #e9ebef;
-    --border: #e3e6eb; --rule: #eef0f3; --control: #c8ced8;
-    --text: #0c1424; --muted: #4a5568; --faint: #5e6878;
-    --accent: #9a6b12; --accent-soft: rgba(154,107,18,.10); --link: #7a5310; --glow: rgba(154,107,18,.16);
-    --up: #dc2626; --down: #15803d; --grid: #eceef2; --zero: #9aa3b2; --seg-on: #ffffff; --peak: #1f2a44;
-    --bad-bg: #fee2e2; --bad: #991b1b;
-    --warn: #a16207; --warn-bg: #fef3c7; --warn-ink: #ffffff;
-    --tip-shadow: 0 8px 24px rgba(15,23,42,.12);
+    --ground: #f3f4f1; --surface: #fbfbf9; --raised: #eaece7; --active: #e1e4de;
+    --border: rgba(58, 86, 131, .3); --rule: rgba(58, 86, 131, .2); --control: rgba(58, 86, 131, .42);
+    --text: #1b1e22; --muted: #50565f; --faint: #6c727c;
+    --accent: #1b1e22; --accent-soft: rgba(58, 86, 131, .09); --link: #3a5683; --indigo: #3a5683;
+    --up: #c23a2f; --down: #2b7a4e; --grid: rgba(58, 86, 131, .11); --zero: rgba(58, 86, 131, .5); --seg-on: #1b1e22; --seg-on-ink: #fbfbf9; --peak: #3a5683;
+    --warn: #93600f; --warn-bg: #f4ead9; --warn-ink: #ffffff;
+    --tip-shadow: 0 12px 32px rgba(27, 30, 34, .12), 0 1px 2px rgba(27, 30, 34, .06);
+    --font: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+    --serif: var(--font);
+    --num: "Barlow", "Noto Serif TC", sans-serif;
+    --i-alert: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill-rule='evenodd' d='M6 0a6 6 0 1 1 0 12A6 6 0 0 1 6 0Zm-.85 2.6h1.7l-.25 4.6h-1.2l-.25-4.6ZM6 8.2a1.05 1.05 0 1 1 0 2.1 1.05 1.05 0 0 1 0-2.1Z'/%3E%3C/svg%3E");
+    --i-chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 14'%3E%3Cpath d='M1.5 1.5 6.5 7l-5 5.5' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    --gap: 44px; --pad: 0px; --radius: 6px; --radius-control: 6px; --hit: 36px; --row: 48px;
     color-scheme: light;
+  }
+  :root[data-theme="dark"] {
+    --ground: #1b1e22; --surface: #22262b; --raised: #2a2e34; --active: #33383e;
+    --border: rgba(150, 172, 214, .28); --rule: rgba(150, 172, 214, .17); --control: rgba(150, 172, 214, .42);
+    --text: #eceae4; --muted: #a8aeb6; --faint: #8d939c;
+    --accent: #eceae4; --accent-soft: rgba(150, 172, 214, .10); --link: #a3b9e0; --indigo: #8ea6d6;
+    --up: #f07a6e; --down: #5cc08a; --grid: rgba(150, 172, 214, .09); --zero: rgba(150, 172, 214, .42); --seg-on: #eceae4; --seg-on-ink: #1b1e22; --peak: #a3b9e0;
+    --warn: #e3a43a; --warn-bg: rgba(227, 164, 58, .14); --warn-ink: #1c1400;
+    --tip-shadow: 0 12px 32px rgba(0, 0, 0, .45);
+    color-scheme: dark;
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
-  html { -webkit-text-size-adjust: 100%; }
-  body { margin: 0; background: var(--ground); color: var(--text); font-family: var(--font); font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  html { -webkit-text-size-adjust: 100%; scrollbar-color: var(--control) transparent; }
+  body { margin: 0; background: var(--ground); color: var(--text); font-family: var(--font); font-size: 15px; line-height: 1.6; font-weight: 500; -webkit-font-smoothing: antialiased; caret-color: var(--link); }
+  ::selection { background: color-mix(in srgb, var(--link) 24%, transparent); }
   button { font: inherit; color: inherit; }
   :focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
-  .n { font-family: var(--num); font-variant-numeric: tabular-nums; font-variant-ligatures: none; letter-spacing: -0.01em; }
+  .n { font-family: var(--num); font-variant-numeric: tabular-nums lining-nums; font-variant-ligatures: none; letter-spacing: 0; }
   .up { color: var(--up); } .down { color: var(--down); } .mute { color: var(--muted); }
-  button, .tg, tbody.pick tr.row { transition: background-color .18s ease, color .18s ease, border-color .18s ease; touch-action: manipulation; }
+  button, .tg, tbody.pick tr.row, .spark path { transition: background-color .18s ease, color .18s ease, border-color .18s ease, stroke .18s ease; touch-action: manipulation; }
   h1, h2 { text-wrap: balance; }
+
+  /* 結帳雙線：總數和帳目結尾的兩條靛藍細線，資料讀到時從左畫到右 */
+  .closing { position: relative; }
+  .closing::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; pointer-events: none;
+    background: linear-gradient(var(--indigo), var(--indigo)) 0 0 / 100% 1px no-repeat, linear-gradient(var(--indigo), var(--indigo)) 0 100% / 100% 1px no-repeat;
+    transform-origin: 0 50%; animation: close-rule .9s cubic-bezier(.16, 1, .3, 1) .1s both; }
+  @keyframes close-rule { from { transform: scaleX(0); } to { transform: scaleX(1); } }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
-  /* 產品列 */
-  .bar { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--ground) 88%, transparent); -webkit-backdrop-filter: saturate(1.4) blur(12px); backdrop-filter: saturate(1.4) blur(12px); border-bottom: 1px solid var(--border); padding-top: env(safe-area-inset-top, 0px); }
-  .bar-in { max-width: 1280px; margin-inline: auto; height: 56px; display: flex; align-items: center; gap: 12px; padding-inline: max(24px, env(safe-area-inset-left, 0px)) max(24px, env(safe-area-inset-right, 0px)); }
+  /* 帳頭 */
+  .bar { position: sticky; top: 0; z-index: 5; background: var(--ground); border-bottom: 1px solid var(--border); padding-top: env(safe-area-inset-top, 0px); }
+  .bar-in { max-width: 1200px; margin-inline: auto; height: 60px; display: flex; align-items: center; gap: 12px; padding-inline: max(40px, env(safe-area-inset-left, 0px)) max(40px, env(safe-area-inset-right, 0px)); }
   .mark { display: flex; align-items: center; gap: 10px; min-width: 0; }
   .mark svg { flex: none; }
-  .mark b { font-family: var(--serif); font-size: 16px; font-weight: 700; letter-spacing: .06em; white-space: nowrap; }
+  .mark b { font-size: 17px; font-weight: 700; letter-spacing: .08em; white-space: nowrap; }
   .mark span { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .fresh { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); white-space: nowrap; }
-  .fresh .stale { color: var(--up); font-weight: 600; }
-  .btn { display: inline-flex; align-items: center; gap: 6px; height: var(--hit); padding: 0 12px; border-radius: var(--radius-control); border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; font-size: 14px; font-weight: 500; }
+  .fresh .stale { color: var(--warn); font-weight: 700; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; height: var(--hit); padding: 0 12px; border-radius: var(--radius-control); border: 1px solid var(--border); background: transparent; color: var(--text); cursor: pointer; font-size: 14px; font-weight: 500; }
   .btn:hover { background: var(--raised); border-color: var(--control); }
   .btn:active { transform: translateY(1px); }
   .btn svg { flex: none; color: var(--muted); }
   .icon-btn { width: var(--hit); padding: 0; justify-content: center; }
-  :root[data-theme="light"] .i-sun, :root:not([data-theme="light"]) .i-moon { display: none; }
+  :root:not([data-theme="dark"]) .i-sun, :root[data-theme="dark"] .i-moon { display: none; }
 
-  /* 畫布 */
-  .page { max-width: 1280px; margin-inline: auto; padding: 20px max(24px, env(safe-area-inset-right, 0px)) calc(40px + env(safe-area-inset-bottom, 0px)) max(24px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: var(--gap); }
-  .title { display: flex; flex-direction: column; gap: 4px; margin-bottom: 4px; }
-  h1 { margin: 0; font-family: var(--serif); font-size: 28px; font-weight: 700; line-height: 1.25; letter-spacing: .03em; }
+  /* 紙面 */
+  .page { max-width: 1200px; margin-inline: auto; padding: 36px max(40px, env(safe-area-inset-right, 0px)) calc(56px + env(safe-area-inset-bottom, 0px)) max(40px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: var(--gap); }
+  .title { display: flex; flex-direction: column; gap: 6px; margin-bottom: -16px; }
+  h1 { margin: 0; font-size: 32px; font-weight: 700; line-height: 1.2; letter-spacing: .04em; }
   .title-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .btn.primary:hover { filter: brightness(1.1); background: var(--accent); }
-  .share-dlg { width: min(92vw, 440px); max-height: 92vh; overflow: auto; overscroll-behavior: contain; padding: 16px; border: 1px solid var(--control); border-radius: 14px; background: var(--surface); color: var(--text); box-shadow: var(--tip-shadow); }
-  .share-dlg::backdrop { background: rgba(2, 6, 23, .7); }
+  .btn.primary { background: var(--seg-on); border-color: var(--seg-on); color: var(--seg-on-ink); }
+  .btn.primary:hover { filter: brightness(1.15); background: var(--seg-on); }
+  .share-dlg { width: min(92vw, 440px); max-height: 92vh; overflow: auto; overscroll-behavior: contain; padding: 18px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); box-shadow: var(--tip-shadow); }
+  .share-dlg::backdrop { background: rgba(19, 21, 23, .55); }
+  .pick-list { max-height: 52vh; overflow: auto; overscroll-behavior: contain; margin: 0 -6px; padding: 0 6px; }
+  .pick-list .grp-h { width: 100%; margin-top: 8px; }
+  .pk { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 10px; align-items: center; min-height: var(--hit); padding: 0 8px; border-radius: 4px; cursor: pointer; font-size: 14px; }
+  .pk:hover { background: var(--raised); }
+  .pk input { width: 16px; height: 16px; margin: 0; accent-color: var(--seg-on); }
+  .pk-sum { margin: 10px 0 0; font-size: 14px; }
+  @media (pointer: coarse) { .pk { min-height: 44px; } }
   .sd-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-  .sd-img { position: relative; aspect-ratio: 4 / 5; border-radius: 10px; overflow: hidden; background: var(--raised); display: grid; place-items: center; }
+  .sd-img { position: relative; aspect-ratio: 4 / 5; border-radius: 4px; overflow: hidden; background: var(--raised); display: grid; place-items: center; }
   .sd-img img { width: 100%; height: 100%; object-fit: contain; display: block; }
   .sd-img img:not([src]) { display: none; }
   .share-dlg > .meta { margin: 10px 0 0; }
-  .sd-act { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
-  .finding { margin: 0; font-size: 14px; color: var(--muted); }
+  .sd-act { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+  .finding { margin: 0; font-size: 15px; color: var(--muted); }
   .finding .n { font-weight: 600; color: var(--text); }
   .finding .n.up { color: var(--up); } .finding .n.down { color: var(--down); }
-  .alert { margin: 0; padding: 10px 14px; border-radius: var(--radius); border: 1px solid color-mix(in srgb, var(--up) 40%, var(--border)); background: var(--bad-bg); font-size: 14px; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
-  .alert b { color: var(--up); font-weight: 600; }
-  .link { border: 0; background: none; padding: 0 4px; min-height: var(--hit); color: var(--link); cursor: pointer; font-size: 14px; font-weight: 500; }
+  .alert { margin: 0; padding: 12px 16px; border-radius: var(--radius); border: 1px solid color-mix(in srgb, var(--warn) 40%, transparent); background: var(--warn-bg); font-size: 14px; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+  .alert b { color: var(--warn); font-weight: 700; }
+  .link { border: 0; background: none; padding: 0 4px; min-height: var(--hit); color: var(--link); cursor: pointer; font-size: 14px; font-weight: 600; text-underline-offset: 3px; }
+  .link:hover { text-decoration: underline; }
 
-  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); min-width: 0; }
-  .card-h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; padding: 14px var(--pad) 0; }
-  h2 { margin: 0; font-family: var(--serif); font-size: 16px; font-weight: 700; letter-spacing: .04em; }
-  .meta { font-size: 12px; color: var(--muted); }
-  .legend-hi { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+  /* 每一區：上方一條靛藍髮絲線，不用框 */
+  .card { min-width: 0; border-top: 1px solid var(--border); }
+  .card-h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; padding: 18px var(--pad) 0; }
+  h2 { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: .06em; }
+  .meta { font-size: 13px; color: var(--muted); }
+  .legend-hi { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
 
-  /* 指標列：一個容器分格，第一格是累積報酬 */
-  .kpis { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.5fr); }
-  .kpi { padding: 14px var(--pad); display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-  .kpi + .kpi { border-left: 1px solid var(--border); }
-  .kpi-l { font-size: 12px; color: var(--muted); letter-spacing: .02em; }
-  .kpi-v { font-family: var(--num); font-variant-numeric: tabular-nums; font-variant-ligatures: none; font-size: 20px; font-weight: 600; line-height: 1.25; white-space: nowrap; letter-spacing: -0.02em; }
-  .kpi-v small { font-family: var(--font); font-size: 12px; color: var(--muted); font-weight: 400; margin-left: 4px; letter-spacing: 0; }
-  .kpi-s { font-size: 12px; color: var(--muted); }
-  .kpi-s .n { font-family: var(--num); font-variant-numeric: tabular-nums; color: var(--text); }
+  /* 結帳列：五個數字同一條基線，累積報酬最大，下方結帳雙線 */
+  .kpis { display: grid; grid-template-columns: max-content minmax(0, 1.1fr) minmax(0, .8fr) minmax(0, .8fr) minmax(0, 1.5fr); align-items: end; padding: 22px 0 26px; }
+  .kpi-lead { padding-right: 30px; }
+  .kpi { padding: 0 22px; display: flex; flex-direction: column; gap: 6px; min-width: 0; align-self: stretch; justify-content: flex-end; }
+  .kpi:first-child { padding-left: 0; }
+  .kpi + .kpi { border-left: 1px solid var(--rule); }
+  .kpi-l { font-size: 13px; color: var(--muted); letter-spacing: .06em; }
+  .kpi-v { font-family: var(--num); font-variant-numeric: tabular-nums lining-nums; font-variant-ligatures: none; font-size: 30px; font-weight: 500; line-height: 1.1; white-space: nowrap; }
+  .kpi-v small { font-family: var(--font); font-size: 13px; color: var(--muted); font-weight: 500; margin-left: 4px; }
+  .kpi-s { font-size: 13px; color: var(--muted); }
+  .kpi-s .n { color: var(--text); font-weight: 500; }
   .kpi-s .n.up { color: var(--up); } .kpi-s .n.down { color: var(--down); }
-  /* 風控燈號：安全（灰點）、需注意（黃）、危險（紅底＋驚嘆號），一定配文字，不只靠顏色 */
-  .risk { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; white-space: nowrap; color: var(--muted); }
-  .risk::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: .7; }
-  /* 風控用琥珀色，紅綠只留給報酬：需注意＝外框，危險＝實底加驚嘆號 */
-  .risk.lv1, .risk.lv2 { padding: 1px 7px 1px 5px; border-radius: 5px; }
+  /* 風控燈號：需注意＝琥珀外框，危險＝琥珀實底加驚嘆號；紅綠只留給賺賠，一定配文字 */
+  .risk { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; white-space: nowrap; color: var(--muted); font-family: var(--font); letter-spacing: .02em; }
+  .risk::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .7; }
+  .risk.lv1, .risk.lv2 { padding: 1px 7px 1px 5px; border-radius: 3px; }
   .risk.lv1 { color: var(--warn); box-shadow: inset 0 0 0 1px var(--warn); } .risk.lv1::before { opacity: 1; }
-  .risk.lv2 { color: var(--warn-ink); background: var(--warn); }
-  .risk.lv2::before { content: "!"; width: 13px; height: 13px; display: inline-grid; place-items: center; font-size: 10px; font-weight: 800; color: var(--warn); background: var(--warn-ink); opacity: 1; }
-  .kpi-v.risk-v { font-size: 17px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
-  .kpi-lead { background: radial-gradient(140% 160% at 0% 0%, var(--glow), var(--accent-soft) 55%, transparent); border-radius: var(--radius) 0 0 var(--radius); }
-  .lead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
-  .lead-v { font-family: var(--num); font-variant-numeric: tabular-nums; font-variant-ligatures: none; font-size: 36px; font-weight: 700; line-height: 1.15; letter-spacing: -0.03em; }
-  .lead-s { font-size: 12px; color: var(--muted); }
+  .risk.lv2 { color: var(--warn); background: var(--warn-bg); }
+  .risk.lv2::before { width: 12px; height: 12px; border-radius: 0; opacity: 1; -webkit-mask: var(--i-alert) center / contain no-repeat; mask: var(--i-alert) center / contain no-repeat; }
+  .kpi-v.warn, .kpi-v.warn small { color: var(--warn); }
+  .kpi-v.risk-ok { font-family: var(--font); font-size: 22px; font-weight: 700; color: var(--muted); }
+  .kpi-lead .lead-v { font-size: 72px; letter-spacing: -0.015em; }
+  .kpi-lead .lead-v.closing { display: inline-block; align-self: flex-start; padding-bottom: 12px; margin-bottom: 4px; }
+  .lead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
+  .lead-v { font-family: var(--num); font-variant-numeric: tabular-nums lining-nums; font-variant-ligatures: none; font-size: 44px; font-weight: 600; line-height: 1.05; letter-spacing: -0.01em; }
+  .lead-s { font-size: 13px; color: var(--muted); }
   .lead-s .n { color: var(--text); font-weight: 500; }
-  .lead-s .hl { display: block; margin-top: 4px; }
+  .lead-s .hl { display: block; margin-top: 2px; }
 
-  /* 總績效：左圖右開關 */
-  .perf { display: grid; grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr); }
+  /* 走勢 */
+  .perf { display: grid; grid-template-columns: minmax(0, 2.6fr) minmax(0, 1fr); }
   .perf.side-off { grid-template-columns: minmax(0, 1fr); } .perf.side-off .perf-side { display: none; }
-  .side-btn { height: 32px; padding: 0 10px; font-size: 12px; } .side-btn[aria-expanded="true"] { background: var(--active); border-color: var(--control); }
-  .perf-main { padding: 14px var(--pad) 10px; min-width: 0; display: flex; flex-direction: column; }
-  .perf-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; min-height: 32px; }
-  .perf-sub { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; margin-top: 4px; }
+  .side-btn { height: 32px; padding: 0 12px; font-size: 13px; } .side-btn[aria-expanded="true"] { background: var(--active); border-color: var(--control); }
+  .perf-main { padding: 18px 0 6px; min-width: 0; display: flex; flex-direction: column; }
+  .perf-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; min-height: 34px; }
+  .perf-sub { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 18px; margin-top: 8px; }
   .perf-sub .meta .n { color: var(--text); font-weight: 600; } .perf-sub .meta .n.down { color: var(--down); }
-  .legends { display: inline-flex; flex-wrap: wrap; gap: 4px 14px; }
-  .seg.seg-sm button { min-width: 0; height: 28px; padding: 0 10px; font-size: 12px; }
-  .perf-ctl { display: flex; flex-wrap: wrap; gap: 6px 8px; }
+  .legends { display: inline-flex; flex-wrap: wrap; gap: 4px 16px; }
+  .seg.seg-sm button { min-width: 0; height: 30px; padding: 0 11px; font-size: 13px; }
+  .perf-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
   .hint .h-coarse { display: none; }
   @media (pointer: coarse) { .hint .h-fine { display: none; } .hint .h-coarse { display: inline; } }
   .tip .r.sub, .tip .r.dd { color: var(--muted); }
-  .perf-side { border-left: 1px solid var(--border); padding: 14px 12px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
-  .chart { position: relative; margin-top: 10px; flex: 1 1 auto; min-height: 360px; }
+  .perf-side { border-left: 1px solid var(--rule); margin-left: 24px; padding: 18px 0 14px 20px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+  .chart { position: relative; margin-top: 14px; flex: 1 1 auto; min-height: 380px; }
   .chart svg { display: block; width: 100%; height: 100%; overflow: visible; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-  .chart svg:focus-visible { outline: 2px solid var(--link); outline-offset: 4px; border-radius: 4px; }
+  .chart svg:focus-visible { outline: 2px solid var(--link); outline-offset: 4px; border-radius: 2px; }
   .chart svg:focus:not(:focus-visible), .chart svg .b:focus:not(:focus-visible) { outline: none; }
   .chart.short { flex: none; height: 200px; min-height: 0; }
-  .chart-empty { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; font-size: 13px; color: var(--muted); }
-  .tip { position: absolute; z-index: 3; pointer-events: none; background: var(--surface); border: 1px solid var(--control); border-radius: 8px; box-shadow: var(--tip-shadow); padding: 8px 10px; font-size: 12px; min-width: 160px; }
+  .chart-empty { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; font-size: 14px; color: var(--muted); }
+  .tip { position: absolute; z-index: 3; pointer-events: none; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; box-shadow: var(--tip-shadow); padding: 10px 12px; font-size: 13px; min-width: 168px; }
   .tip .d { color: var(--muted); margin-bottom: 4px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .tip .r { display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; align-items: center; line-height: 1.75; }
+  .tip .r { display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; align-items: center; line-height: 1.8; }
   .tip .r .n { text-align: right; }
-  .tip .tot { font-weight: 600; }
-  .hi-tag { display: inline-flex; align-items: center; gap: 4px; padding: 0 6px; border-radius: 4px; background: var(--accent-soft); color: var(--link); font-weight: 600; font-size: 11px; line-height: 18px; }
+  .tip .tot { font-weight: 700; }
+  .hi-tag { display: inline-flex; align-items: center; gap: 4px; padding: 0 6px; border-radius: 3px; background: var(--accent-soft); color: var(--link); font-weight: 700; font-size: 11px; line-height: 18px; }
 
-  /* 獲利日曆：週一到週五＋週合計，紅賺綠賠，底色深淺代表幅度，數字本身用文字色、正負號說明方向 */
+  /* 獲利日曆：週一到週五＋週合計，紅賺綠賠，底色深淺代表幅度 */
   .cal { position: relative; }
   .cal-head { align-items: center; }
-  .cal-nav { display: flex; align-items: center; gap: 4px; }
+  .cal-nav { display: flex; align-items: center; gap: 6px; }
   .cal-nav .btn:disabled { opacity: .35; cursor: default; }
-  .cal-nav .btn:disabled:hover { background: var(--surface); border-color: var(--border); }
-  .cal-m { min-width: 7.5em; text-align: center; font-size: 14px; font-weight: 600; }
-  .cal-sum { margin: 4px var(--pad) 0; font-size: 13px; color: var(--muted); }
+  .cal-nav .btn:disabled:hover { background: transparent; border-color: var(--border); }
+  .cal-m { min-width: 7.5em; text-align: center; font-size: 15px; font-weight: 700; }
+  .cal-sum { margin: 6px var(--pad) 0; font-size: 14px; color: var(--muted); }
   .cal-sum .n { color: var(--text); font-weight: 600; }
   .cal-sum .n.up { color: var(--up); } .cal-sum .n.down { color: var(--down); }
-  .cal-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(0, .85fr); gap: 4px; padding: 12px var(--pad) 8px; }
-  .cal-wd { font-size: 12px; color: var(--muted); text-align: center; padding-bottom: 2px; letter-spacing: .02em; }
-  .cal-d { position: relative; min-height: 76px; min-width: 0; border: 0; border-radius: 8px; padding: 8px 10px; background: var(--raised); color: var(--text); display: flex; flex-direction: column; justify-content: space-between; gap: 2px; text-align: left; font: inherit; }
+  .cal-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(0, .85fr); gap: 3px; padding: 16px var(--pad) 10px; }
+  .cal-wd { font-size: 13px; color: var(--muted); text-align: center; padding-bottom: 4px; letter-spacing: .06em; }
+  .cal-d { position: relative; min-height: 78px; min-width: 0; border: 0; border-radius: 3px; padding: 9px 11px; background: var(--raised); color: var(--text); display: flex; flex-direction: column; justify-content: space-between; gap: 2px; text-align: left; font: inherit; }
   .cal-d.empty { background: transparent; }
   .cal-d.slim { min-height: 30px; padding-block: 5px; justify-content: center; }
-  .cal-d.future, .cal-d.pre { opacity: .4; }
-  .cal-d .dn { font-family: var(--num); font-size: 12px; color: var(--muted); line-height: 1.2; }
+  .cal-d.future, .cal-d.pre { opacity: .45; }
+  .cal-d .dn { font-family: var(--num); font-size: 13px; color: var(--muted); line-height: 1.2; }
   .cal-d.today .dn { color: var(--link); font-weight: 700; }
-  .cal-d .pv { font-family: var(--num); font-variant-numeric: tabular-nums; font-variant-ligatures: none; font-size: 17px; font-weight: 600; letter-spacing: -0.02em; white-space: nowrap; line-height: 1.2; }
+  .cal-d .pv { font-family: var(--num); font-variant-numeric: tabular-nums lining-nums; font-variant-ligatures: none; font-size: 18px; font-weight: 600; white-space: nowrap; line-height: 1.2; }
   .cal-d .pv .s { display: none; }
-  .cal-d .ps { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
+  .cal-d .ps { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
   button.cal-d { cursor: pointer; }
   button.cal-d:hover, button.cal-d.on { box-shadow: inset 0 0 0 1px var(--control); }
-  .cal-d.wk { background: transparent; box-shadow: inset 0 0 0 1px var(--border); }
-  .cal-d.wk .dn { font-family: var(--font); }
-  .cal-d.tint .dn, .cal-d.tint .ps { color: color-mix(in srgb, var(--text) 72%, transparent); }
-  .r1 { background: color-mix(in srgb, var(--up) 14%, var(--surface)) !important; }
-  .r2 { background: color-mix(in srgb, var(--up) 24%, var(--surface)) !important; }
-  .r3 { background: color-mix(in srgb, var(--up) 36%, var(--surface)) !important; }
-  .r4 { background: color-mix(in srgb, var(--up) 50%, var(--surface)) !important; }
-  .g1 { background: color-mix(in srgb, var(--down) 14%, var(--surface)) !important; }
-  .g2 { background: color-mix(in srgb, var(--down) 24%, var(--surface)) !important; }
-  .g3 { background: color-mix(in srgb, var(--down) 36%, var(--surface)) !important; }
-  .g4 { background: color-mix(in srgb, var(--down) 50%, var(--surface)) !important; }
+  .cal-d.wk { background: transparent; box-shadow: inset 0 0 0 1px var(--rule); }
+  .cal-d.tint .dn, .cal-d.tint .ps { color: color-mix(in srgb, var(--text) 74%, transparent); }
+  .r1 { background: color-mix(in srgb, var(--up) 11%, var(--ground)) !important; }
+  .r2 { background: color-mix(in srgb, var(--up) 20%, var(--ground)) !important; }
+  .r3 { background: color-mix(in srgb, var(--up) 31%, var(--ground)) !important; }
+  .r4 { background: color-mix(in srgb, var(--up) 44%, var(--ground)) !important; }
+  .g1 { background: color-mix(in srgb, var(--down) 11%, var(--ground)) !important; }
+  .g2 { background: color-mix(in srgb, var(--down) 20%, var(--ground)) !important; }
+  .g3 { background: color-mix(in srgb, var(--down) 31%, var(--ground)) !important; }
+  .g4 { background: color-mix(in srgb, var(--down) 44%, var(--ground)) !important; }
   .flat { background: var(--active) !important; }
-  .cal-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; padding: 0 var(--pad) 14px; }
-  .cal-legend { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; color: var(--muted); }
-  .cal-sw { display: inline-block; width: 14px; height: 14px; border-radius: 3px; }
+  .cal-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; padding: 0 var(--pad) 4px; }
+  .cal-legend { display: inline-flex; align-items: center; gap: 3px; font-size: 13px; color: var(--muted); }
+  .cal-sw { display: inline-block; width: 14px; height: 14px; border-radius: 2px; }
   .cal-sw.g1 { margin-right: 4px; } .cal-sw.g4 { margin-left: 4px; } .cal-sw.r4 { margin-right: 4px; }
-  .cal .tip { min-width: 190px; }
+  .cal .tip { min-width: 196px; }
   /* 策略比較泡泡圖 */
-  .bub-chart { margin: 0; padding: 0 var(--pad) 12px; min-height: 0; height: 280px; flex: none; }
+  .bub-chart { margin: 0; padding: 4px var(--pad) 4px; min-height: 0; height: 300px; flex: none; }
   .bub-chart svg .b { cursor: pointer; outline: none; }
   .bub-chart svg .b .ring-f { display: none; }
   .bub-chart svg .b:focus-visible .ring-f { display: inline; }
-  .bub-chart .tip { min-width: 180px; }
+  .bub-chart .tip { min-width: 184px; }
 
   .grp { display: flex; flex-direction: column; gap: 1px; }
-  .grp-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; border: 0; background: none; padding: 0 8px; min-height: 32px; cursor: pointer; text-align: left; font-size: 12px; color: var(--muted); letter-spacing: .02em; border-radius: 6px; }
+  .grp-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; border: 0; background: none; padding: 0 8px; min-height: 32px; cursor: pointer; text-align: left; font-size: 13px; color: var(--link); letter-spacing: .06em; border-radius: 4px; font-weight: 700; }
   .grp-h:hover { color: var(--text); background: var(--raised); }
-  .grp-h .n { font-size: 12px; }
-  .tg { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 8px; align-items: center; width: 100%; min-height: var(--hit); padding: 0 8px; border: 0; border-radius: var(--radius-control); background: none; cursor: pointer; text-align: left; font-size: 14px; }
+  .tg { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 8px; align-items: center; width: 100%; min-height: var(--hit); padding: 0 8px; border: 0; border-radius: 4px; background: none; cursor: pointer; text-align: left; font-size: 14px; }
   .tg:hover { background: var(--raised); }
   .tg[aria-pressed="false"] { color: var(--faint); }
   .tg[aria-pressed="false"] svg { opacity: .3; }
   .tg[aria-pressed="false"] .n { color: var(--faint); }
   .tg-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .tg.total { cursor: default; font-weight: 600; background: var(--accent-soft); }
+  .tg.total { cursor: default; font-weight: 700; background: var(--accent-soft); }
   .tg.total:hover { background: var(--accent-soft); }
-  .idle { font-size: 12px; color: var(--muted); margin: 0; padding: 0 8px; line-height: 1.6; }
+  .idle { font-size: 13px; color: var(--muted); margin: 0; padding: 0 8px; line-height: 1.7; }
 
-  /* 表格 */
-  .tbl-wrap { overflow-x: auto; padding: 6px var(--pad) 10px; }
-  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-  th { text-align: right; font-weight: 500; font-size: 12px; color: var(--muted); padding: 8px 8px 8px; white-space: nowrap; border-bottom: 1px solid var(--border); letter-spacing: .02em; }
-  td { text-align: right; padding: 0 8px; height: var(--row); border-bottom: 1px solid var(--rule); white-space: nowrap; font-family: var(--num); font-variant-numeric: tabular-nums; font-variant-ligatures: none; font-size: 14px; font-weight: 500; letter-spacing: -0.01em; }
+  /* 帳目 */
+  .tbl-wrap { overflow-x: auto; padding: 10px var(--pad) 4px; }
+  .tbl-wrap.closing { padding-bottom: 14px; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums lining-nums; }
+  th { text-align: right; font-weight: 500; font-size: 13px; color: var(--muted); padding: 8px 10px 10px; white-space: nowrap; border-bottom: 1px solid var(--border); letter-spacing: .06em; }
+  td { text-align: right; padding: 0 10px; height: var(--row); border-bottom: 1px solid var(--rule); white-space: nowrap; font-family: var(--num); font-variant-numeric: tabular-nums lining-nums; font-variant-ligatures: none; font-size: 16px; font-weight: 500; }
   tbody tr:last-child td { border-bottom: 0; }
   th:first-child, td:first-child { text-align: left; padding-left: 0; }
   th:last-child, td:last-child { padding-right: 0; }
-  td.t { font-family: var(--font); font-weight: 400; letter-spacing: 0; }
-  td .sub { display: block; font-family: var(--font); font-size: 12px; color: var(--muted); font-weight: 400; line-height: 1.3; letter-spacing: 0; }
-  td.two { line-height: 1.3; }
-  tr.cat td { height: 34px; background: var(--raised); font-weight: 600; border-bottom: 1px solid var(--border); font-size: 13px; }
-  tr.cat td:first-child { font-family: var(--font); padding-left: 10px; color: var(--muted); letter-spacing: .02em; }
-  tr.cat td:last-child { padding-right: 10px; }
+  td.t { font-family: var(--font); font-size: 15px; font-weight: 600; letter-spacing: .02em; }
+  td .sub { display: block; font-family: var(--font); font-size: 13px; color: var(--muted); font-weight: 500; line-height: 1.4; letter-spacing: 0; }
+  td.two { line-height: 1.35; }
+  tr.cat td { height: 44px; padding-top: 14px; vertical-align: bottom; background: none; font-weight: 700; border-bottom: 1px solid var(--border); font-size: 13px; }
+  tr.cat td:first-child { font-family: var(--font); padding-left: 0; color: var(--link); letter-spacing: .1em; }
   tbody.pick tr.row { cursor: pointer; }
   tbody.pick tr.row:hover td { background: var(--raised); }
   tr.sel td { background: var(--active) !important; }
   tr.off td { color: var(--faint); }
-  .tag { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 4px; font-family: var(--font); font-size: 11px; line-height: 18px; background: var(--active); color: var(--muted); vertical-align: 1px; font-weight: 500; letter-spacing: 0; }
-  .sw { display: inline-block; vertical-align: middle; margin-right: 8px; }
+  .tag { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 3px; font-family: var(--font); font-size: 12px; line-height: 19px; background: var(--active); color: var(--muted); vertical-align: 1px; font-weight: 600; letter-spacing: .02em; }
+  .sw { display: inline-block; vertical-align: middle; margin-right: 10px; }
   td.mob, th.mob { display: none; }
-  tr.quiet td { height: auto; padding: 10px 0 12px; white-space: normal; color: var(--muted); font-family: var(--font); font-size: 12px; line-height: 1.9; font-weight: 400; letter-spacing: 0; }
+  /* 同刻度小走勢：每列畫在同一個刻度上，滑過或選到的那列換成墨色 */
+  th.spark-h, td.spark { width: 136px; text-align: left; }
+  svg.spark-m { margin: 5px 0 0 auto; }
+  svg.spark { display: block; overflow: visible; }
+  .spark .l { fill: none; stroke: var(--faint); stroke-width: 1.4; stroke-linejoin: round; stroke-linecap: round; opacity: .75; }
+  .spark .z { stroke: var(--rule); stroke-width: 1; }
+  .spark .e { fill: var(--faint); }
+  tbody.pick tr.row:hover .spark .l, tbody.pick tr.row:focus-visible .spark .l { stroke: var(--text); opacity: 1; }
+  tbody.pick tr.row:hover .spark .e, tbody.pick tr.row:focus-visible .spark .e { fill: var(--text); }
+  tr.quiet td { height: auto; padding: 12px 0 14px; white-space: normal; color: var(--muted); font-family: var(--font); font-size: 13px; line-height: 2; font-weight: 500; }
   .q-l { margin-right: 10px; }
-  .q-n { display: inline-block; white-space: nowrap; margin-right: 12px; color: var(--faint); }
-  .filter { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 6px; border: 1px solid var(--border); background: var(--raised); color: var(--link); cursor: pointer; font-size: 13px; font-weight: 500; }
-  .empty-row td { height: 44px; color: var(--muted); font-family: var(--font); font-weight: 400; text-align: left; letter-spacing: 0; }
+  .q-n { display: inline-block; white-space: nowrap; margin-right: 14px; color: var(--faint); }
+  .filter { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 4px; border: 1px solid var(--border); background: var(--raised); color: var(--link); cursor: pointer; font-size: 13px; font-weight: 600; }
+  .empty-row td { height: 48px; color: var(--muted); font-family: var(--font); font-weight: 500; text-align: left; font-size: 14px; }
   td .risk { margin-left: 8px; vertical-align: 1px; }
   .nw { white-space: nowrap; }
-  tr.has-sub > td.dsk { vertical-align: baseline; height: auto; padding-top: 7px; padding-bottom: 7px; }
-  tr.has-sub > td.chev { vertical-align: middle; }
+  tr.has-sub > td.dsk { vertical-align: baseline; height: auto; padding-top: 10px; padding-bottom: 10px; }
+  tr.has-sub > td.chev, tr.has-sub > td.spark { vertical-align: middle; }
   /* 收起來的區塊：點標題才展開 */
-  .fold > summary { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; padding: 14px var(--pad); min-height: var(--hit); cursor: pointer; list-style: none; }
+  .fold > summary { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; padding: 18px var(--pad) 18px; min-height: var(--hit); cursor: pointer; list-style: none; }
   .fold > summary::-webkit-details-marker { display: none; }
-  .fold > summary h2::before { content: "›"; display: inline-block; width: 14px; margin-right: 4px; text-align: center; line-height: 1; color: var(--muted); font-family: var(--font); transition: transform .18s ease; }
+  .fold > summary h2::before { content: ""; display: inline-block; width: 8px; height: 14px; margin-right: 10px; vertical-align: -1px; background: var(--link); -webkit-mask: var(--i-chev) center / contain no-repeat; mask: var(--i-chev) center / contain no-repeat; transition: transform .18s ease; }
   .fold[open] > summary h2::before { transform: rotate(90deg); }
   .fold[open] > summary { padding-bottom: 0; }
-  .foot { font-size: 12px; color: var(--muted); margin: 8px 0 0; line-height: 1.7; }
-  .foot .bad-t { color: var(--bad); font-weight: 600; }
+  .foot { font-size: 13px; color: var(--muted); margin: 0; padding-top: 18px; border-top: 1px solid var(--rule); line-height: 1.9; max-width: 72ch; }
+  .foot .bad-t { color: var(--warn); font-weight: 700; }
 
   td.l, th.l { text-align: left; }
-  td.chev, th.chev { width: 22px; padding: 0 0 0 4px; color: var(--faint); }
+  td.chev, th.chev { width: 22px; padding: 0 0 0 6px; color: var(--faint); }
   td.chev svg { display: block; margin-left: auto; }
   tbody.pick tr.row:focus-visible { outline: 2px solid var(--link); outline-offset: -2px; }
-  .code { font-family: var(--num); font-weight: 600; margin-right: 6px; }
+  .code { font-family: var(--num); font-weight: 600; margin-right: 8px; }
 
-  /* 下一層：單一策略的明細 */
+  /* 下一層：單一策略或投組的明細 */
   .view { display: flex; flex-direction: column; gap: var(--gap); }
-  .back { display: inline-flex; align-items: center; gap: 4px; height: var(--hit); margin-left: -8px; padding: 0 10px 0 6px; border: 0; border-radius: var(--radius-control); background: none; color: var(--link); font-size: 15px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+  .back { display: inline-flex; align-items: center; gap: 6px; height: var(--hit); margin-left: -8px; padding: 0 10px 0 6px; border: 0; border-radius: var(--radius-control); background: none; color: var(--link); font-size: 15px; font-weight: 700; cursor: pointer; white-space: nowrap; }
   .back:hover { background: var(--raised); }
-  .d-sub { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-size: 12px; color: var(--muted); }
+  .d-sub { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-size: 13px; color: var(--muted); letter-spacing: .04em; }
   .d-sub .tag { margin-left: 0; }
-  .kv { margin: 0; padding-top: 6px; padding-bottom: 6px; gap: 0; }
-  .kv > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 10px 4px; border-bottom: 1px solid var(--rule); }
+  #d-perf .lead { padding: 6px 0 18px; margin-top: 10px; }
+  .kv { margin: 0; padding-top: 14px; padding-bottom: 6px; gap: 0; }
+  .kv > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--rule); }
   .kv > div:last-child { border-bottom: 0; }
-  .kv dt { font-size: 13px; color: var(--muted); }
-  .kv dd { margin: 0; text-align: right; font-family: var(--num); font-variant-numeric: tabular-nums; font-variant-ligatures: none; font-size: 16px; font-weight: 600; white-space: nowrap; letter-spacing: -0.02em; }
-  .kv > div.kv-risk { flex-direction: column; align-items: stretch; gap: 4px; }
+  .kv dt { font-size: 14px; color: var(--muted); }
+  .kv dd { margin: 0; text-align: right; font-family: var(--num); font-variant-numeric: tabular-nums lining-nums; font-variant-ligatures: none; font-size: 19px; font-weight: 600; white-space: nowrap; }
+  .kv > div.kv-risk { flex-direction: column; align-items: stretch; gap: 6px; }
   .kv-risk dd { text-align: left; white-space: normal; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
   .kv-risk dd small { margin-left: 0; }
-  .kv dd small { margin-left: 4px; font-family: var(--font); font-size: 12px; font-weight: 400; color: var(--muted); letter-spacing: 0; }
-  .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px var(--pad) 0; }
-  .seg { display: inline-flex; padding: 2px; border-radius: 8px; background: var(--active); }
-  .seg button { min-width: 84px; height: 30px; padding: 0 14px; border: 0; border-radius: 6px; background: none; cursor: pointer; font-size: 13px; font-weight: 500; color: var(--muted); }
-  .seg button[aria-pressed="true"] { background: var(--seg-on); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.2); font-weight: 600; }
-  .more-wrap { display: flex; justify-content: center; padding: 0 var(--pad) 16px; }
-  #detail td.mob.two { padding-top: 10px; padding-bottom: 10px; }
-  @media (pointer: coarse) { .seg button, .seg.seg-sm button { height: 44px; } .seg.seg-sm button { padding: 0 11px; min-width: 44px; } .grp-h { min-height: 44px; } .side-btn { height: 48px; } }
+  .kv dd small { margin-left: 4px; font-family: var(--font); font-size: 13px; font-weight: 500; color: var(--muted); }
+  .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 14px var(--pad) 0; }
+  .seg { display: inline-flex; padding: 2px; border-radius: 6px; border: 1px solid var(--border); }
+  .seg button { min-width: 84px; height: 30px; padding: 0 14px; border: 0; border-radius: 4px; background: none; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--muted); }
+  .seg button:hover { color: var(--text); }
+  .seg button[aria-pressed="true"] { background: var(--seg-on); color: var(--seg-on-ink); }
+  .more-wrap { display: flex; justify-content: center; padding: 10px var(--pad) 6px; }
+  #detail td.mob.two { padding-top: 12px; padding-bottom: 12px; }
+  @media (pointer: coarse) { .seg button, .seg.seg-sm button { height: 44px; } .seg.seg-sm button { padding: 0 11px; min-width: 44px; } .grp-h { min-height: 44px; } .side-btn { height: 46px; } }
 
-  .skel { display: inline-block; height: .9em; width: 4em; border-radius: 4px; background: var(--active); vertical-align: middle; animation: pulse 1.4s ease-in-out infinite; }
+  .skel { display: inline-block; height: .9em; width: 4em; border-radius: 2px; background: var(--active); vertical-align: middle; animation: pulse 1.4s ease-in-out infinite; }
   @keyframes pulse { 50% { opacity: .5; } }
 
-  @media (pointer: coarse) { :root { --hit: 44px; --row: 44px; } }
+  @media (pointer: coarse) { :root { --hit: 44px; --row: 52px; } }
+  @media (max-width: 1080px) {
+    .kpis { grid-template-columns: max-content minmax(0, 1fr) minmax(0, 1fr); row-gap: 22px; }
+    .kpi:nth-child(4) { border-left: 0; padding-left: 0; }
+    .kpi-risk { grid-column: span 2; }
+  }
   @media (max-width: 980px) {
     .perf { grid-template-columns: 1fr; }
     .chart { flex: none; height: 340px; min-height: 0; }
-    .perf-side { border-left: 0; border-top: 1px solid var(--border); }
+    .perf-side { border-left: 0; border-top: 1px solid var(--rule); margin-left: 0; padding-left: 0; }
   }
   @media (max-width: 640px) {
-    .chart.bub-chart { height: 260px; }
-    .bar-in { padding-inline: 16px; gap: 8px; }
+    :root { --gap: 32px; --hit: 44px; --row: 56px; }
+    .chart.bub-chart { height: 270px; }
+    .bar-in { padding-inline: 16px; gap: 8px; height: 56px; }
     .mark span { display: none; }
-    .page { padding-inline: 16px; padding-top: 16px; }
-    :root { --pad: 14px; --hit: 44px; --row: 44px; }
-    h1 { font-size: 24px; }
-    .lead-v { font-size: 32px; }
+    .page { padding-inline: 16px; padding-top: 22px; }
+    h1 { font-size: 26px; }
+    .title { margin-bottom: -10px; }
+    .kpi-lead .lead-v { font-size: 52px; }
+    .lead-v { font-size: 38px; }
     .fresh { font-size: 12px; gap: 6px; }
     .fresh .btn .lbl, .share-btn .lbl { display: none; }
     .share-btn { width: var(--hit); padding: 0; justify-content: center; }
     .fresh #reload { width: var(--hit); padding: 0; justify-content: center; }
     .chart { height: 300px; }
     .chart.short { height: 200px; }
-    .cal-grid { gap: 3px; padding-top: 10px; grid-template-columns: repeat(6, minmax(0, 1fr)); }
-    .cal-d { min-height: 54px; padding: 6px 5px; border-radius: 6px; }
+    .cal-grid { gap: 2px; padding-top: 12px; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .cal-d { min-height: 56px; padding: 6px 5px; border-radius: 2px; }
     .cal-d.slim { min-height: 26px; padding-block: 3px; }
-    .cal-d .dn { font-size: 11px; }
-    .cal-d .pv { font-size: 12px; letter-spacing: -0.03em; }
+    .cal-d .dn { font-size: 12px; }
+    .cal-d .pv { font-size: 13px; }
     .cal-d .pv .l { display: none; }
     .cal-d .pv .s { display: inline; }
     .cal-d .ps { display: none; }
     .cal-m { min-width: 6.5em; }
-    .kpi-s, .kpi-l, .meta, .lead-s, td .sub, th, .idle, .foot, .d-sub { font-size: 13px; }
-    .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .kpi:nth-child(n) { border-left: 0; border-top: 0; }
-    .kpi-lead { grid-column: 1 / -1; border-radius: var(--radius) var(--radius) 0 0; }
-    .kpi:nth-child(odd):not(.kpi-lead) { border-left: 1px solid var(--border); }
-    .kpi:nth-child(n+2) { border-top: 1px solid var(--border); }
-    .kpi:last-child:nth-child(even) { grid-column: 1 / -1; }
+    .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 18px; padding-top: 18px; align-items: start; }
+    .kpi { justify-content: flex-start; }
+    .kpi:nth-child(n) { border-left: 0; padding-left: 0; padding-right: 12px; }
+    .kpi-lead { grid-column: 1 / -1; }
+    .kpi:nth-child(odd):not(.kpi-lead) { border-left: 1px solid var(--rule); padding-left: 16px; }
+    .kpi-risk { grid-column: auto; }
+    .kpi-v { font-size: 26px; }
     /* 表格在手機變成兩行的清單：第一行名稱和主要數字，第二行其他欄位 */
     thead { display: none; }
     td.dsk { display: none; }
     td.mob { display: table-cell; }
     td.mob.l { text-align: left; white-space: normal; }
     tr.cat td.dsk-cat { display: none; }
-    .tbl-wrap { padding-top: 8px; }
+    .tbl-wrap { padding-top: 6px; }
+    td.t { font-size: 15px; }
   }
+  .lead-v.closing { display: inline-block; padding-bottom: 10px; }
+  @media (max-width: 380px) { .mark b { display: none; } }  /* 小手機帳頭放不下名稱，只留標誌，h1 已經寫了策略績效 */
 </style>
 </head>
 <body>
@@ -342,7 +381,7 @@
   <div class="bar-in">
     <button class="back" id="back" type="button" hidden><svg width="12" height="20" viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2 2 10l8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="back-l">策略績效</span></button>
     <div class="mark" id="mark">
-      <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="3" y="7" width="4" height="9" rx="1" fill="var(--accent)"/><rect x="4.4" y="3" width="1.2" height="16" fill="var(--accent)"/><rect x="9" y="9" width="4" height="7" rx="1" fill="var(--text)"/><rect x="10.4" y="6" width="1.2" height="13" fill="var(--text)"/><rect x="15" y="5" width="4" height="8" rx="1" fill="var(--accent)"/><rect x="16.4" y="2" width="1.2" height="14" fill="var(--accent)"/></svg>
+      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 4.5h16M2 8.5h16M2 12.5h10" fill="none" stroke="var(--text)" stroke-width="1.6"/><path d="M2 16h16M2 18.6h16" fill="none" stroke="var(--indigo)" stroke-width="1.2"/></svg>
       <b>QTW 策略</b><span id="scope"></span>
     </div>
     <div class="fresh">
@@ -363,10 +402,21 @@
   </div>
 
   <section class="card kpis" aria-label="主要指標">
-    <div class="kpi kpi-lead"><span class="kpi-l">累積報酬</span><span class="lead-v" id="lead-v"><span class="skel" style="width:3.5em;height:28px"></span></span><span class="lead-s" id="lead-s"></span></div>
+    <div class="kpi kpi-lead"><span class="kpi-l">累積報酬・已實現</span><span class="lead-v" id="lead-v"><span class="skel" style="width:3.5em;height:28px"></span></span><span class="lead-s" id="lead-s"></span></div>
+    <div class="kpi kpi-wp" title="已實現加上持倉各檔未實現，同一套直接相加"><span class="kpi-l">含持倉</span><span class="kpi-v" id="k-wp"><span class="skel"></span></span><span class="kpi-s" id="k-wp-s">&nbsp;</span></div>
     <div class="kpi"><span class="kpi-l">勝率</span><span class="kpi-v" id="k-win"><span class="skel"></span></span><span class="kpi-s" id="k-wl">&nbsp;</span></div>
     <div class="kpi"><span class="kpi-l">持倉</span><span class="kpi-v" id="k-pos"><span class="skel"></span></span><span class="kpi-s" id="k-pos-s">&nbsp;</span></div>
-    <div class="kpi" title="各策略離高點多少、連虧幾趟，和策略對照表設的上限比"><span class="kpi-l">風控</span><span class="kpi-v risk-v" id="k-risk"><span class="skel"></span></span><span class="kpi-s" id="k-risk-s">&nbsp;</span></div>
+    <div class="kpi kpi-risk" title="各策略離高點多少、連虧幾趟，和策略對照表設的上限比"><span class="kpi-l">風控</span><span class="kpi-v" id="k-risk"><span class="skel"></span></span><span class="kpi-s" id="k-risk-s">&nbsp;</span></div>
+  </section>
+
+  <section class="card" aria-labelledby="st-h">
+    <div class="card-h"><h2 id="st-h">各策略</h2><span class="meta">點一列看每趟進出場</span><button class="btn" id="pick-btn" type="button" aria-haspopup="dialog">自選組合</button></div>
+    <div class="tbl-wrap closing">
+      <table>
+        <thead><tr><th>名稱</th><th class="spark-h" title="每列畫在同一個刻度上，可以直接比較">走勢</th><th>趟數</th><th title="累積報酬 ÷ 趟數">平均每趟</th><th>累積報酬</th><th>持倉</th><th class="chev"></th></tr></thead>
+        <tbody class="pick" id="st-body"></tbody>
+      </table>
+    </div>
   </section>
 
   <section class="card perf side-off" id="perf" aria-labelledby="perf-h">
@@ -376,6 +426,17 @@
       <div class="chart" id="chart"><p class="chart-empty" id="chart-empty" hidden></p></div>
     </div>
     <div class="perf-side" id="toggles" aria-label="選擇要疊上的策略"></div>
+  </section>
+
+  <section class="card" aria-labelledby="pos-h">
+    <div class="card-h"><h2 id="pos-h">目前持倉</h2><span class="meta" id="pos-meta"></span></div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>股票</th><th>多空</th><th>均價</th><th>收盤</th><th>未實現</th></tr></thead>
+        <tbody id="pos-body"></tbody>
+      </table>
+    </div>
+    <div class="more-wrap" id="pos-more-wrap" hidden><button class="btn" id="pos-more" type="button"></button></div>
   </section>
 
   <section class="card cal" aria-labelledby="cal-h">
@@ -393,27 +454,6 @@
       <span class="cal-legend" aria-hidden="true">賠<i class="cal-sw g4"></i><i class="cal-sw g3"></i><i class="cal-sw g2"></i><i class="cal-sw g1"></i><i class="cal-sw r1"></i><i class="cal-sw r2"></i><i class="cal-sw r3"></i><i class="cal-sw r4"></i>賺</span>
       <span class="meta">每格＝當天出場各趟報酬加總（已實現、扣手續費和稅）。顏色深淺分 1%、5%、10% 四級。</span>
     </div>
-  </section>
-
-  <section class="card" aria-labelledby="st-h">
-    <div class="card-h"><h2 id="st-h">各策略</h2><span class="meta">點一列看每趟進出場</span></div>
-    <div class="tbl-wrap">
-      <table>
-        <thead><tr><th>名稱</th><th>趟數</th><th title="累積報酬 ÷ 趟數">平均每趟</th><th>累積報酬</th><th>持倉</th><th class="chev"></th></tr></thead>
-        <tbody class="pick" id="st-body"></tbody>
-      </table>
-    </div>
-  </section>
-
-  <section class="card" aria-labelledby="pos-h">
-    <div class="card-h"><h2 id="pos-h">目前持倉</h2><span class="meta" id="pos-meta"></span></div>
-    <div class="tbl-wrap">
-      <table>
-        <thead><tr><th>股票</th><th>多空</th><th>均價</th><th>收盤</th><th>未實現</th></tr></thead>
-        <tbody id="pos-body"></tbody>
-      </table>
-    </div>
-    <div class="more-wrap" id="pos-more-wrap" hidden><button class="btn" id="pos-more" type="button"></button></div>
   </section>
 
   <section class="card bub" aria-labelledby="bub-h">
@@ -436,7 +476,7 @@
 
   <div class="view" id="detail" hidden>
     <div class="title">
-      <div class="title-row"><h1 id="d-name"></h1><button class="btn share-btn" id="d-share" type="button" aria-haspopup="dialog"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span class="lbl">分享圖卡</span></button></div>
+      <div class="title-row"><h1 id="d-name"></h1><button class="btn" id="d-pick" type="button" aria-haspopup="dialog" hidden>編輯成員</button><button class="btn share-btn" id="d-share" type="button" aria-haspopup="dialog"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span class="lbl">分享圖卡</span></button></div>
       <p class="d-sub" id="d-sub"></p>
       <p class="finding" id="d-finding"><span class="skel" style="width:14em"></span></p>
     </div>
@@ -455,7 +495,7 @@
       <div class="card-h"><h2 id="d-mem-h">成員策略</h2><span class="meta">線條樣式對應走勢圖上的細線，點一列看那支策略</span></div>
       <div class="tbl-wrap">
         <table>
-          <thead><tr><th>策略</th><th>趟數</th><th title="累積報酬 ÷ 趟數">平均每趟</th><th>累積報酬</th><th>持倉</th><th class="chev"></th></tr></thead>
+          <thead><tr><th>策略</th><th class="spark-h" title="每列畫在同一個刻度上，可以直接比較">走勢</th><th>趟數</th><th title="累積報酬 ÷ 趟數">平均每趟</th><th>累積報酬</th><th>持倉</th><th class="chev"></th></tr></thead>
           <tbody class="pick" id="d-mem-body"></tbody>
         </table>
       </div>
@@ -494,6 +534,13 @@
   </div>
 </main>
 
+<dialog class="share-dlg" id="pick-dlg" aria-labelledby="pick-h">
+  <div class="sd-head"><h2 id="pick-h">自選組合</h2><button class="btn icon-btn" id="pick-x" type="button" aria-label="關閉"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="pick-list" id="pick-list"></div>
+  <p class="pk-sum" id="pick-sum" aria-live="polite"></p>
+  <div class="sd-act"><button class="btn" id="pick-none" type="button">全部取消</button><button class="btn primary" id="pick-go" type="button">看組合績效</button></div>
+</dialog>
+
 <dialog class="share-dlg" id="share-dlg" aria-labelledby="share-h">
   <div class="sd-head"><h2 id="share-h">分享圖卡</h2><button class="btn icon-btn" id="share-x" type="button" aria-label="關閉"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="sd-img"><img id="share-img" alt="" width="1080" height="1350"><p class="meta" id="share-wait">產生中…</p></div>
@@ -527,12 +574,11 @@
     if (/多$/.test(name)) return '波段做多';
     return '其他';
   };
-  // 各分類一組色系，同組裡再用虛線樣式分開；總績效固定用 --accent
-  // 第一個顏色是各分類的代表色：總績效藍、波段青、當沖橘、隔日沖紫、其他黃，
-  // 這組在深淺兩種底色都跑過色盲和對比檢查（相鄰色差 ≥ 15、對底色 ≥ 3:1）；同分類裡再用深淺和虛線分開
+  // 各分類一組帳簿墨色系（紅綠留給賺賠、琥珀留給風控），同組裡再用深淺和虛線樣式分開；總績效固定用 --accent（墨色）
+  // 第一個顏色是各分類的代表色：波段靛藍、當沖赭褐、隔日沖紫灰、其他石板灰
   const HUES = {
-    light: { '波段做多': ['#0e8fa3', '#005f72', '#249aae', '#007487'], '當沖做空': ['#e8590c', '#c83a00', '#f56521'], '隔日沖': ['#7c5cd6', '#5630a7', '#8667e2'], '其他': ['#3355cc', '#22409e'] },
-    dark: { '波段做多': ['#14a3a8', '#007b80', '#2db0b5', '#008d92'], '當沖做空': ['#d95926', '#c14201', '#e76635'], '隔日沖': ['#9085e9', '#6b5dbd', '#9c91f7'], '其他': ['#7b93f5', '#5a74d6'] },
+    light: { '波段做多': ['#3a5683', '#22344f', '#6079a6', '#2d4469'], '當沖做空': ['#8a5a2b', '#62401d', '#a8743f'], '隔日沖': ['#6e4a7e', '#4f3459', '#8a66a0'], '其他': ['#4f5b66', '#36404a'] },
+    dark: { '波段做多': ['#a3b9e0', '#7f9bcb', '#c4d3ee', '#6e89b9'], '當沖做空': ['#d9a066', '#bf8450', '#e9bd8c'], '隔日沖': ['#c3a0d6', '#a682bd', '#d8bfe6'], '其他': ['#a9b4bf', '#8c97a3'] },
   };
   const DASH = ['', '6 4', '2 3', '10 3 2 3'];
   const themeNow = () => (document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
@@ -671,10 +717,11 @@
     // 投組的數字＝成員策略的每趟報酬直接相加（使用者 2026-12-01 決定）；只是另一種看法，總績效不會重複計算
     const pm = new Map();
     rows.forEach((r) => String(r['投組'] || '').split(/[、,，;；\n]+/).map((x) => x.trim()).filter(Boolean).forEach((p) => { if (!pm.has(p)) pm.set(p, new Set()); pm.get(p).add(r['策略']); }));
-    const ports = [...pm].filter(([p]) => !names.has(p)).map(([name, has]) => ({
+    const portOf = (name, has) => ({
       name, short: name, port: true, has, cat: '投組', status: '', members: strat.filter((s) => has.has(s.name)),
       ...agg(trips.filter((t) => has.has(t.strategy)), positions.filter((p) => has.has(p.strategy))),
-    }));
+    });
+    const ports = [...pm].filter(([p]) => !names.has(p)).map(([name, has]) => portOf(name, has));
     // 線條樣式依策略對照裡的列順序分配：新策略加在最下面，其他策略的顏色不會跟著變
     const theme = themeNow();
     CATS.concat([...new Set(strat.map((s) => s.cat))].filter((c) => !CATS.includes(c))).forEach((c) => {
@@ -704,11 +751,16 @@
     const total = dates.map((d) => (c += dayTot.get(d) || 0));
     // 風控：每支策略現在離自己的高點多少、連虧幾趟
     strat.forEach((s) => { const v = series.get(s.name); s.nowDD = v ? statsOf(dates, v).nowDD : 0; s.risk = riskOf(s); });
-    M = { strat, ports, dates, series, total, positions, lastPosDate, trips, kpi };
+    M = { strat, ports, portOf, dates, series, total, positions, lastPosDate, trips, kpi };
     applyDefaults();
   };
   // 明細頁看的對象：一支策略，或一組投組（成員策略合在一起看）
-  const subj = (name) => M.strat.find((x) => x.name === name) || M.ports.find((x) => x.name === name);
+  const subj = (name) => (name.startsWith('+') ? comboOf(name) : M.strat.find((x) => x.name === name) || M.ports.find((x) => x.name === name));
+  // 自選組合：成員寫在名稱裡（+策略A|策略B），網址就能分享；改過名或下架的成員自動略過
+  const comboOf = (name) => {
+    const has = new Set(name.slice(1).split('|').filter((n) => M.strat.some((s) => s.name === n)));
+    return has.size ? { ...M.portOf(name, has), short: '自選組合' } : undefined;
+  };
   const inSubj = (s) => (s.port ? (x) => s.has.has(x.strategy) : (x) => x.strategy === s.name);
 
   const ordered = () => {
@@ -750,12 +802,14 @@
 
   const renderLead = () => {
     const k = M.kpi;
-    const v = $('lead-v'); v.textContent = F.pct(k.ret); v.className = 'lead-v ' + F.tone(k.ret);
+    const v = $('lead-v'); v.textContent = F.pct(k.ret); v.className = 'lead-v closing ' + F.tone(k.ret);
     const s = $('lead-s'); s.replaceChildren();
     const add = (t, cls) => s.appendChild(cls ? el('span', cls, t) : document.createTextNode(t));
     add('已實現，'); add(F.int(k.n), 'n'); add(' 趟');
     if (M.dates.length) { add('・' + F.day(M.dates[0]) + ' 到 ' + F.day(M.dates[M.dates.length - 1])); }
-    withPos(s, k.ret, k.unr, k.pos, M.lastPosDate);
+    // 含持倉：已實現加上持倉各檔未實現（同一套直接相加）
+    const wp = $('k-wp'); wp.textContent = F.pct(k.ret + (k.pos ? k.unr : 0)); wp.className = 'kpi-v ' + F.tone(k.ret + (k.pos ? k.unr : 0));
+    $('k-wp-s').textContent = k.pos ? (M.lastPosDate ? F.day(M.lastPosDate) + ' 收盤' : '') : '沒有持倉，等於已實現';
   };
   // 創新高：累積報酬比之前每一天都高（而且大於 0）的那幾天
   const highsOf = (v) => { const out = []; let top = 0; v.forEach((x, i) => { if (x > top + 1e-9) { out.push(i); top = x; } }); return out; };
@@ -824,13 +878,21 @@
     $('k-pos-s').title = M.lastPosDate ? F.day(M.lastPosDate) + ' 收盤，各檔未實現 % 加總' : '';
     // 風控：最嚴重的燈號，下面列出是哪幾支
     const rs = M.strat.filter((s) => s.risk), bad = rs.filter((s) => s.risk.lv).sort((a, b) => b.risk.lv - a.risk.lv);
-    const kr = $('k-risk'); kr.replaceChildren();
+    // 大字寫最嚴重那一級有幾支（和其他數字同一條基線），下面寫另一級和名字（最多 3 個）
+    const kr = $('k-risk'), c2 = bad.filter((s) => s.risk.lv === 2).length, c1 = bad.length - c2;
+    kr.replaceChildren(); kr.className = 'kpi-v';
     if (!rs.length) kr.textContent = '—';
-    else if (!bad.length) kr.appendChild(riskTag({ lv: 0, label: '全部安全', text: rs.length + ' 支有交易或持倉的策略都在上限內' }));
-    else [2, 1].forEach((lv) => { const c = bad.filter((s) => s.risk.lv === lv).length; if (c) kr.appendChild(riskTag({ lv, label: c + ' 支' + RISK_L[lv], text: '' })); });
-    // 名字只列最嚴重那一級，最多 3 個
+    else if (!bad.length) { kr.textContent = '全部安全'; kr.className = 'kpi-v risk-ok'; }
+    else { kr.append(String(c2 || c1)); kr.appendChild(el('small', null, c2 ? '支危險' : '支需注意')); kr.className = 'kpi-v warn'; }
     const worst = bad.length ? bad.filter((s) => s.risk.lv === bad[0].risk.lv).map((s) => s.short) : [];
-    $('k-risk-s').textContent = worst.length ? worst.slice(0, 3).join('、') + (worst.length > 3 ? ` 等 ${worst.length} 支` : '') : rs.length ? rs.length + ' 支有交易或持倉的都在上限內' : '';
+    // 每個名字整段不斷行，只在、・或空格的地方換行
+    const ks = $('k-risk-s'), nw = (t) => ks.appendChild(el('span', 'nw', t));
+    ks.replaceChildren();
+    if (bad.length) {
+      if (c2 && c1) { nw(c1 + ' 支需注意'); if (worst.length) ks.append('・'); }
+      worst.slice(0, 3).forEach((n, i, a) => nw(n + (i < a.length - 1 ? '、' : '')));
+      if (worst.length > 3) { ks.append(' '); nw(`等 ${worst.length} 支`); }
+    } else ks.textContent = rs.length ? rs.length + ' 支有交易或持倉的都在上限內' : '';
     const chk = $('k-check'); const s = k.check;
     chk.textContent = '和電腦資料核對：' + s + '。'; chk.className = s === '不一致' ? 'bad-t' : '';
   };
@@ -943,8 +1005,11 @@
     const nT = Math.max(3, Math.min(7, Math.floor(span / 75)));
     // 週、月的刻度只放在有資料的那幾段上，太多就隔幾個放一個（最後一個一定留）
     const ks = xs.slice(1), every = Math.ceil(ks.length / nT);
-    const xt = xs.length <= 8 ? ks : daily ? x.ticks(nT) : ks.filter((d, i) => (ks.length - 1 - i) % every === 0);
     const xLab = (t) => (U === FREQ.m ? (t.getUTCMonth() ? '' : t.getUTCFullYear() + '年') + (t.getUTCMonth() + 1) + '月' : (t.getUTCMonth() + 1) + '/' + t.getUTCDate());
+    const xtAll = xs.length <= 8 ? ks : daily ? x.ticks(nT) : ks.filter((d, i) => (ks.length - 1 - i) % every === 0);
+    const wOf = (t) => [...xLab(t)].reduce((a, ch) => a + (ch.charCodeAt(0) < 128 ? 7 : 12), 0);
+    const xt = []; let xtLeft = Infinity;
+    xtAll.slice().reverse().forEach((t) => { const w = wOf(t); if (x(t) + w / 2 + 10 <= xtLeft) { xt.unshift(t); xtLeft = x(t) - w / 2; } });
     g.selectAll('text.xt').data(xt).join('text').attr('class', 'xt').attr('x', x).attr('y', H - 6).attr('text-anchor', (d, i) => (i === 0 && x(d) - m.l < 20 ? 'start' : 'middle')).attr('fill', col('--muted')).text(xLab);
 
     // 每天的報酬柱：紅賺綠賠，淡淡的放在線後面
@@ -959,19 +1024,12 @@
     // 主線下面淡淡一層，從線往 0 軸漸淡
     const gid = 'fade-' + box.id;
     const grad = defs.append('linearGradient').attr('id', gid).attr('x1', 0).attr('x2', 0).attr('y1', 0).attr('y2', 1);
-    grad.append('stop').attr('offset', '0%').attr('stop-color', accent).attr('stop-opacity', 0.2);
-    grad.append('stop').attr('offset', '100%').attr('stop-color', accent).attr('stop-opacity', 0.02);
+    grad.append('stop').attr('offset', '0%').attr('stop-color', accent).attr('stop-opacity', 0.09);
+    grad.append('stop').attr('offset', '100%').attr('stop-color', accent).attr('stop-opacity', 0);
     g.append('path').datum(ext(mainV)).attr('d', d3.area().curve(d3.curveStepAfter).x((d, i) => x(xsP[i])).y0(y(0)).y1((d) => y(d))).attr('fill', `url(#${gid})`);
     lines.forEach((l) => g.append('path').datum(ext(l.v)).attr('d', line).attr('fill', 'none').attr('stroke', l.color).attr('stroke-width', 1.5).attr('stroke-dasharray', l.dash || null).attr('stroke-linejoin', 'round').attr('stroke-linecap', 'round'));
     // 深色底時主線加一點光暈
-    let glow = null;
-    if (themeNow() === 'dark') {
-      glow = 'glow-' + box.id;
-      const f = defs.append('filter').attr('id', glow).attr('x', '-5%').attr('y', '-20%').attr('width', '110%').attr('height', '140%');
-      f.append('feGaussianBlur').attr('in', 'SourceGraphic').attr('stdDeviation', 3).attr('result', 'b');
-      const mg = f.append('feMerge'); mg.append('feMergeNode').attr('in', 'b'); mg.append('feMergeNode').attr('in', 'SourceGraphic');
-    }
-    g.append('path').datum(ext(mainV)).attr('d', line).attr('fill', 'none').attr('stroke', accent).attr('stroke-width', 2.5).attr('stroke-linejoin', 'round').attr('stroke-linecap', 'round').attr('filter', glow ? `url(#${glow})` : null);
+    g.append('path').datum(ext(mainV)).attr('d', line).attr('fill', 'none').attr('stroke', accent).attr('stroke-width', 2).attr('stroke-linejoin', 'round').attr('stroke-linecap', 'round');
     // 創新高的每一天在主線上加一個金色的點（外圈用卡片底色，壓在線上也看得出來）
     const highs = mainV.map((v, i) => i).filter((i) => HI.has(full(i)));
     g.append('g').attr('class', 'highs').selectAll('circle').data(highs).join('circle')
@@ -1258,6 +1316,22 @@
     bs.append('circle').attr('class', 'main').attr('r', (d) => Math.max(6, r(d.s.n))).attr('fill', (d) => d.s.color).attr('fill-opacity', 0.35).attr('stroke', (d) => d.s.color).attr('stroke-width', 1.5);
     bs.append('text').attr('x', (d) => (x(d.win) > W - 120 ? -1 : 1) * (Math.max(6, r(d.s.n)) + 6)).attr('dy', '0.32em')
       .attr('text-anchor', (d) => (x(d.win) > W - 120 ? 'end' : 'start')).style('font-family', 'var(--font)').attr('fill', col('--text')).attr('font-size', 12).text((d) => d.s.short);
+    // 名稱依序試泡泡的右、左、下、上，疊到已放好的名稱或別的泡泡就換位置，都不行才不顯示（趟數多的先放；提示框還看得到）
+    const hit = (p, q) => p.x < q.x + q.w && q.x < p.x + p.w && p.y < q.y + q.h && q.y < p.y + p.h;
+    const dots = data.map((d) => { const rr = Math.max(6, r(d.s.n)); return { d, x: x(d.win) - rr, y: yOf(d) - rr, w: rr * 2, h: rr * 2 }; });
+    const kept = [];
+    bs.select('text').each(function (d) {
+      const m2 = this.parentNode.transform.baseVal.consolidate(), ox = m2 ? m2.matrix.e : 0, oy = m2 ? m2.matrix.f : 0, gap = Math.max(6, r(d.s.n)) + 6;
+      const box = () => { const b = this.getBBox(); return { x: b.x + ox - 3, y: b.y + oy - 1, w: b.width + 6, h: b.height + 2 }; };
+      const free = (q) => !kept.some((k) => hit(q, k)) && !dots.some((o) => o.d !== d && hit(q, o)) && q.x >= m.l - 6 && q.x + q.w <= W && q.y >= 0 && q.y + q.h <= H - m.b;  // 不壓到軸上的刻度字
+      const spots = [[gap, 0, 'start'], [-gap, 0, 'end'], [0, gap + 8, 'middle'], [0, -gap - 8, 'middle']];
+      if (x(d.win) > W - 120) spots.unshift(spots.splice(1, 1)[0]);
+      for (const [sx, sy, anchor] of spots) {
+        this.setAttribute('x', sx); this.setAttribute('y', sy); this.setAttribute('text-anchor', anchor);
+        const q = box(); if (free(q)) { kept.push(q); return; }
+      }
+      this.setAttribute('display', 'none');
+    });
     const tip = d3.select(box).append('div').attr('class', 'tip').style('display', 'none');
     const show = (ev, d) => {
       tip.style('display', null).selectAll('*').remove();
@@ -1280,9 +1354,12 @@
     $('st-h').textContent = M.ports.length ? '投組與策略' : '各策略';
     $('foot-port').hidden = !M.ports.length;
     // 分類標題列只寫名稱，不放小計（小計扣掉投組成員後容易誤讀）
-    const head = (label) => { const h = el('tr', 'cat'); td(h, label, 'dsk').colSpan = 6; td(h, label, 'mob l').colSpan = 3; tb.appendChild(h); };
-    if (M.ports.length) { head('投組'); M.ports.forEach((p) => tb.appendChild(rowOf(p))); }
+    const head = (label) => { const h = el('tr', 'cat'); td(h, label, 'dsk').colSpan = 7; td(h, label, 'mob l').colSpan = 3; tb.appendChild(h); };
     const inPort = new Set(M.ports.flatMap((p) => [...p.has])), quiet = [];
+    sparkDom = domOf([...M.ports, ...M.strat.filter((s) => !inPort.has(s.name) && (s.n || s.pos))]);
+    const saved = store.get('qtw-pick') || [], mine = saved.length ? comboOf('+' + saved.join('|')) : null;
+    if (mine) sparkDom = domOf([...M.ports, mine, ...M.strat.filter((s) => !inPort.has(s.name) && (s.n || s.pos))]);
+    if (M.ports.length || mine) { head('投組'); if (mine) tb.appendChild(rowOf(mine)); M.ports.forEach((p) => tb.appendChild(rowOf(p))); }
     ordered().forEach(({ cat, items: all }) => {
       const live = all.filter((s) => !inPort.has(s.name) && (s.n || s.pos));
       quiet.push(...all.filter((s) => !inPort.has(s.name) && !s.n && !s.pos));
@@ -1292,7 +1369,7 @@
     });
     // 還沒有交易的合成最後一行，點開才列名稱
     if (quiet.length) {
-      const q = el('tr', 'quiet'), c = el('td', 't'); c.colSpan = 6;
+      const q = el('tr', 'quiet'), c = el('td', 't'); c.colSpan = 7;
       const b = el('button', 'link', `另有 ${quiet.length} 支還沒有交易`); b.type = 'button'; b.setAttribute('aria-expanded', String(quietOpen));
       b.addEventListener('click', () => { quietOpen = !quietOpen; renderStrategies(); const nb = $('st-body').querySelector('tr.quiet button'); if (nb) nb.focus(); });
       c.appendChild(b);
@@ -1301,6 +1378,27 @@
     }
   };
   let quietOpen = false;
+  // 同刻度小走勢：呼叫的表格先用 domOf 算好 sparkDom，整張表共用一個刻度才能直接比較
+  let sparkDom = [0, 0];
+  const serOf = (s) => {
+    if (!s.port) return M.series.get(s.name) || null;
+    const by = d3.rollup(M.trips.filter((t) => s.has.has(t.strategy)), (v) => d3.sum(v, (t) => t.return_pct || 0), (t) => t.d);
+    if (!by.size) return null;
+    let c = 0; return M.dates.map((d) => (c += by.get(d) || 0));
+  };
+  const domOf = (list) => { const vs = list.map(serOf).filter(Boolean).flat(); return [Math.min(0, d3.min(vs) ?? 0), Math.max(0, d3.max(vs) ?? 0)]; };
+  const spark = (v, W = 120) => {
+    const H = 28, ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    [['class', 'spark'], ['width', W], ['height', H], ['viewBox', `0 0 ${W} ${H}`], ['aria-hidden', 'true']].forEach(([k, val]) => svg.setAttribute(k, val));
+    if (!v || v.length < 2) return svg;
+    const x = d3.scaleLinear([0, v.length - 1], [1, W - 3]), y = d3.scaleLinear(sparkDom[1] > sparkDom[0] ? sparkDom : [-1, 1], [H - 2, 2]);
+    const add = (tag, at) => { const e = document.createElementNS(ns, tag); Object.entries(at).forEach(([k, val]) => e.setAttribute(k, val)); svg.appendChild(e); };
+    add('line', { class: 'z', x1: 0, x2: W, y1: y(0), y2: y(0) });
+    add('path', { class: 'l', d: d3.line().curve(d3.curveStepAfter).x((_, i) => x(i)).y(y)(v) });
+    add('circle', { class: 'e', cx: x(v.length - 1), cy: y(v[v.length - 1]), r: 2 });
+    return svg;
+  };
   const memberText = (p) => p.members.map((m) => m.short).join('＋');
   // 畫面上的策略名稱：簡稱撞名時 build() 會改用全名，這裡跟著用
   const nameOf = (n) => (M.strat.find((x) => x.name === n) || {}).short || shortOf(n || '');
@@ -1317,6 +1415,7 @@
       return c;
     };
     const c = el('td', 't dsk' + (s.port ? ' two' : '')); c.appendChild(name()); if (s.port) c.appendChild(el('span', 'sub', memberText(s))); tr.appendChild(c);
+    td(tr, '', 'dsk spark').appendChild(spark(serOf(s)));
     td(tr, F.int(s.n), 'dsk');
     td(tr, s.n ? F.pct(s.ret / s.n) : '—', 'dsk').title = s.n ? `勝率 ${F.rate(s.w / s.n)}（${s.w} 勝 ${s.l} 負${s.t ? ' ' + s.t + ' 平' : ''}）` : '';
     const withP = s.pos && Math.abs(s.unr) > 1e-9 ? '含持倉 ' + F.pct(s.ret + s.unr) : null;
@@ -1330,7 +1429,9 @@
     const parts = s.n || s.pos ? [s.n + ' 趟', s.n ? '每趟 ' + F.pct(s.ret / s.n) : null, s.pos ? '持倉 ' + s.pos : null, withP].filter(Boolean) : ['還沒有交易'];
     const sub = el('span', 'sub'); parts.forEach((t, i) => { if (i) sub.append('・'); sub.appendChild(el('span', 'nw', t)); }); mc.appendChild(sub);
     tr.appendChild(mc);
-    td(tr, F.pct(s.ret), 'mob ' + F.tone(s.ret));
+    // 手機：小走勢放在累積報酬下面，名稱那欄才不會被擠窄
+    const mn = td(tr, '', 'mob two ' + F.tone(s.ret)); mn.appendChild(el('span', null, F.pct(s.ret)));
+    const sk = spark(serOf(s), 56); sk.classList.add('spark-m'); mn.appendChild(sk);
     td(tr, '', 'chev').appendChild(chev());
     return tr;
   };
@@ -1427,7 +1528,8 @@
   const renderDetail = () => {
     const name = cur;
     const s = M && subj(name);
-    const short = s ? s.short : shortOf(name);
+    const short = s ? s.short : name.startsWith('+') ? '自選組合' : shortOf(name);
+    $('d-pick').hidden = !name.startsWith('+');
     document.title = short + '｜QTW 策略';
     $('d-name').textContent = short;
     const sub = $('d-sub'); sub.replaceChildren();
@@ -1440,11 +1542,11 @@
       return;
     }
     cards.forEach((id) => ($(id).hidden = false));
-    sub.appendChild(el('span', null, [s.name !== s.short ? s.name : null, s.cat, s.port ? s.members.length + ' 支成員策略' : null].filter(Boolean).join('・')));
+    sub.appendChild(el('span', null, [s.name !== s.short && !s.name.startsWith('+') ? s.name : null, s.cat, s.port ? s.members.length + ' 支成員策略' : null].filter(Boolean).join('・')));
     // 投組：成員各自的數字列成一張表，名稱前面是它在走勢圖上那條細線的樣式
     $('d-mem-card').hidden = !s.port;
     const mb = $('d-mem-body'); mb.replaceChildren();
-    if (s.port) s.members.forEach((m) => mb.appendChild(rowOf(m, true)));
+    if (s.port) { sparkDom = domOf(s.members); s.members.forEach((m) => mb.appendChild(rowOf(m, true))); }
     if (s.status && s.status !== '啟用') sub.appendChild(el('span', 'tag', s.status));
 
     const trips = M.trips.filter(inSubj(s));
@@ -1474,7 +1576,7 @@
 
     const ret = d3.sum(trips, (t) => t.return_pct || 0);
     const W = trips.filter((t) => winOf(t) > 0).length, L = trips.filter((t) => winOf(t) < 0).length, T = trips.length - W - L;
-    const lv = $('d-lead'); lv.textContent = F.pct(ret); lv.className = 'lead-v ' + F.tone(ret);
+    const lv = $('d-lead'); lv.textContent = F.pct(ret); lv.className = 'lead-v closing ' + F.tone(ret);
     const ls = $('d-lead-s'); ls.replaceChildren(document.createTextNode('已實現，'), el('span', 'n', F.int(trips.length)), document.createTextNode(' 趟' + (dts.length ? '・' + F.day(dts[0]) + ' 到 ' + F.day(dts[dts.length - 1]) : '')));
 
     const kv = $('d-kv'); kv.replaceChildren();
@@ -1596,8 +1698,8 @@
 
   // ---- 分享圖卡（參考 TradeTrack-Pro）：1080×1350 的圖，只有 %，存圖或手機直接分享 ----
   // 不管畫面是深色淺色，圖卡一律深色底（傳到 LINE 比較醒目）
-  const CARD = { bg: '#0c1320', bg2: '#121b2c', text: '#f4f1ea', muted: '#a9b2c2', faint: '#8b95a8', grid: '#1f2a3b', up: '#f87171', down: '#4ade80', accent: '#d9a84e', peak: '#fff3d6', glow: '217,168,78' };
-  const NUMF = '"Barlow", "Fira Sans", sans-serif', TXTF = '"Fira Sans", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif', SERIF = '"Noto Serif TC", "Songti TC", "PMingLiU", serif';
+  const CARD = { bg: '#f3f4f1', bg2: '#f3f4f1', text: '#1b1e22', muted: '#50565f', faint: '#6c727c', grid: 'rgba(58,86,131,.14)', up: '#c23a2f', down: '#2b7a4e', accent: '#1b1e22', peak: '#3a5683', glow: '27,30,34', indigo: '#3a5683', box: 'rgba(58,86,131,.07)' };
+  const NUMF = '"Barlow", "Noto Serif TC", sans-serif', TXTF = '"Noto Serif TC", "Songti TC", "PMingLiU", serif', SERIF = TXTF;
   const cardData = () => {
     if (cur) {
       const s = subj(cur); if (!s) return null;
@@ -1624,21 +1726,23 @@
     c.fillStyle = bg; c.fillRect(0, 0, Wc, Hc);
     const txt = (t, xx, yy, size, color, weight = 400, font = TXTF, align = 'left') => { c.font = `${weight} ${size}px ${font}`; c.fillStyle = color; c.textAlign = align; c.textBaseline = 'alphabetic'; c.fillText(t, xx, yy); return c.measureText(t).width; };
     // 標頭：小 K 棒標誌＋名稱，右邊日期區間
-    [[0, 30, 44, CARD.accent], [26, 40, 34, CARD.text], [52, 22, 42, CARD.accent]].forEach(([dx, yy, h, col]) => { c.fillStyle = col; c.fillRect(P + dx + 4, 70 + yy - h / 2 - 8, 4, h + 16); c.fillRect(P + dx, 70 + yy - h / 2, 12, h); });
+    // 帳頭標誌：三行帳目＋結帳雙線
+    c.fillStyle = CARD.text; [72, 86, 100].forEach((yy, i) => c.fillRect(P, yy, i === 2 ? 34 : 56, 3)); c.fillStyle = CARD.indigo; c.fillRect(P, 112, 56, 2); c.fillRect(P, 119, 56, 2);
     txt('QTW 策略', P + 84, 118, 40, CARD.text, 700, SERIF);
     txt(range, Wc - P, 118, 32, CARD.muted, 400, NUMF, 'right');
     txt(o.title, P, 222, 50, CARD.text, 700, SERIF);
     if (o.sub) txt(o.sub, P, 270, 28, CARD.muted);
     txt('累積報酬', P, 350, 30, CARD.muted);
-    txt(F.pct(end), P - 6, 500, 156, tone(end), 700, NUMF);
-    txt(hl, P, 562, 30, CARD.muted);
+    const endW = txt(F.pct(end), P - 6, 500, 156, tone(end), 600, NUMF);
+    c.fillStyle = CARD.indigo; c.fillRect(P, 522, endW - 6, 2); c.fillRect(P, 529, endW - 6, 2);  // 結帳雙線
+    txt(hl, P, 578, 30, CARD.muted);
     // 四格數字
     const boxes = [['勝率', o.n ? F.rate(o.w / o.n) : '—', `${o.w} 勝 ${o.l} 負`, CARD.text], ['獲利因子', o.pf == null ? '—' : o.pf === Infinity ? '無虧損' : ratio(o.pf), '', o.pf != null && o.pf !== Infinity ? (o.pf >= 1 ? CARD.up : CARD.down) : CARD.text],
       ['最大回撤', st ? (st.maxDD < 0 ? F.pct(st.maxDD) : '0.00%') : '—', '', st && st.maxDD < 0 ? CARD.down : CARD.text], ['趟數', F.int(o.n), '', CARD.text]];
     const bw = (Wc - P * 2 - 24 * 3) / 4;
     boxes.forEach(([l, v, sub, col], i) => {
       const bx = P + i * (bw + 24);
-      c.fillStyle = 'rgba(148,163,184,.08)'; c.beginPath(); c.roundRect(bx, 620, bw, 150, 16); c.fill();
+      c.fillStyle = CARD.grid; c.fillRect(bx, 640, bw, 2);
       txt(l, bx + 22, 666, 26, CARD.muted);
       txt(v, bx + 22, 726, v.length > 6 ? 38 : 46, col, 600, /[0-9]/.test(v) ? NUMF : TXTF);
       if (sub) txt(sub, bx + 22, 758, 22, CARD.faint);
@@ -1653,9 +1757,9 @@
       c.strokeStyle = CARD.grid; c.lineWidth = 2;
       ys.ticks(4).forEach((t) => { c.beginPath(); c.moveTo(cx0, ys(t)); c.lineTo(cx1, ys(t)); c.stroke(); txt(t === 0 ? '0%' : (t < 0 ? MINUS : '') + Math.round(Math.abs(t) * 100) + '%', cx0 - 14, ys(t) + 8, 22, CARD.faint, 400, NUMF, 'right'); });
       const path = (ctx) => { ctx.moveTo(xs(ts[0]), ys(vs[0])); for (let i = 1; i < ts.length; i++) { ctx.lineTo(xs(ts[i]), ys(vs[i - 1])); ctx.lineTo(xs(ts[i]), ys(vs[i])); } ctx.lineTo(xs(tEnd), ys(vs[vs.length - 1])); };
-      const ga = c.createLinearGradient(0, cy0, 0, cy1); ga.addColorStop(0, `rgba(${CARD.glow},.30)`); ga.addColorStop(1, `rgba(${CARD.glow},.02)`);
+      const ga = c.createLinearGradient(0, cy0, 0, cy1); ga.addColorStop(0, `rgba(${CARD.glow},.10)`); ga.addColorStop(1, `rgba(${CARD.glow},0)`);
       c.beginPath(); path(c); c.lineTo(xs(tEnd), ys(0)); c.lineTo(xs(ts[0]), ys(0)); c.closePath(); c.fillStyle = ga; c.fill();
-      c.save(); c.shadowColor = `rgba(${CARD.glow},.7)`; c.shadowBlur = 18; c.beginPath(); path(c); c.strokeStyle = CARD.accent; c.lineWidth = 6; c.lineJoin = 'round'; c.stroke(); c.restore();
+      c.beginPath(); path(c); c.strokeStyle = CARD.accent; c.lineWidth = 5; c.lineJoin = 'round'; c.stroke();
       hs.forEach((i) => { c.beginPath(); c.arc(xs(ts[i + 1]), ys(vs[i + 1]), 11, 0, Math.PI * 2); c.fillStyle = CARD.peak; c.fill(); c.lineWidth = 5; c.strokeStyle = CARD.bg; c.stroke(); });
       txt(F.day(o.dates[0]), cx0, cy1 + 44, 24, CARD.faint, 400, NUMF);
       txt(F.day(o.dates[o.dates.length - 1]), cx1, cy1 + 44, 24, CARD.faint, 400, NUMF, 'right');
@@ -1688,6 +1792,52 @@
   $('share-dlg').addEventListener('click', (ev) => { if (ev.target === ev.currentTarget) ev.currentTarget.close(); });  // 點外面關掉
   $('share-save').addEventListener('click', () => { if (!shareUrl) return; const a = document.createElement('a'); a.href = shareUrl; a.download = shareName; a.hidden = true; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 1000); });
   $('share-go').addEventListener('click', async () => { try { await navigator.share({ files: [new File([shareBlob], shareName, { type: 'image/png' })], title: 'QTW 策略績效' }); } catch (e) { /* 使用者取消 */ } });
+
+  // ---- 自選組合：勾幾支策略，合起來看（同投組算法：每趟報酬直接相加） ----
+  const picked = new Set();
+  const pickSum = () => {
+    const box = $('pick-sum'); box.replaceChildren();
+    const ts = M.trips.filter((t) => picked.has(t.strategy)), r = d3.sum(ts, (t) => t.return_pct || 0);
+    if (!picked.size) box.textContent = '勾選至少一支策略。';
+    else box.append(`${picked.size} 支・${ts.length} 趟・累積 `, el('span', 'n ' + F.tone(r), F.pct(r)));
+    $('pick-go').disabled = !picked.size;
+  };
+  const renderPick = () => {
+    const box = $('pick-list'); box.replaceChildren();
+    ordered().forEach(({ cat, items }) => {
+      const live = items.filter((s) => s.n || s.pos);
+      if (!live.length) return;
+      const allOn = live.every((s) => picked.has(s.name));
+      const h = el('button', 'grp-h'); h.type = 'button'; h.append(el('span', null, cat), el('span', null, allOn ? '取消這類' : '全選這類'));
+      h.addEventListener('click', () => { live.forEach((s) => (allOn ? picked.delete(s.name) : picked.add(s.name))); const y = box.scrollTop; renderPick(); box.scrollTop = y; });
+      box.appendChild(h);
+      live.forEach((s) => {
+        const l = el('label', 'pk'), c = el('input'); c.type = 'checkbox'; c.checked = picked.has(s.name);
+        c.addEventListener('change', () => { c.checked ? picked.add(s.name) : picked.delete(s.name); pickSum(); });
+        l.title = s.name; l.append(c, el('span', null, s.short), el('span', 'n ' + F.tone(s.ret), F.pct(s.ret)));
+        box.appendChild(l);
+      });
+    });
+    pickSum();
+  };
+  const openPick = () => {
+    if (!M) return;
+    const now = cur && cur.startsWith('+') ? cur.slice(1).split('|') : store.get('qtw-pick') || [];
+    picked.clear(); now.filter((n) => M.strat.some((s) => s.name === n)).forEach((n) => picked.add(n));
+    renderPick(); $('pick-dlg').showModal(); $('pick-list').scrollTop = 0;
+  };
+  const applyPick = () => {
+    const names = M.strat.filter((s) => picked.has(s.name)).map((s) => s.name);  // 照策略對照的順序，同一組永遠同一個網址
+    store.set('qtw-pick', names); $('pick-dlg').close(); renderStrategies();
+    const name = '+' + names.join('|');
+    if (cur && cur.startsWith('+')) { history.replaceState(null, '', '#s=' + encodeURIComponent(name)); route(); } else openStrategy(name);
+  };
+  $('pick-btn').addEventListener('click', openPick);
+  $('d-pick').addEventListener('click', openPick);
+  $('pick-x').addEventListener('click', () => $('pick-dlg').close());
+  $('pick-dlg').addEventListener('click', (ev) => { if (ev.target === ev.currentTarget) ev.currentTarget.close(); });
+  $('pick-none').addEventListener('click', () => { picked.clear(); renderPick(); });
+  $('pick-go').addEventListener('click', applyPick);
 
   // ---- 兩層之間切換 ----
   // trail：站內一層層點進來的頁（null＝首頁），返回時用 history.back()；直接打開網址的就沒有
@@ -1786,7 +1936,7 @@
   document.querySelectorAll('#d-tr-card .seg button').forEach((b) => b.addEventListener('click', () => { if (dMode === b.dataset.mode) return; dMode = b.dataset.mode; dStock = null; dShown = PAGE; renderDetailList(); }));
   $('d-more').addEventListener('click', () => { dShown += PAGE; renderDetailList(); });
   $('back').addEventListener('click', goBack);
-  document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && cur && !ev.defaultPrevented && !$('share-dlg').open) goBack(); });  // 分享圖卡開著時 Esc 只關圖卡
+  document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && cur && !ev.defaultPrevented && !$('share-dlg').open && !$('pick-dlg').open) goBack(); });  // 對話框開著時 Esc 只關對話框
   window.addEventListener('hashchange', route);
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   // 獲利日曆：切月份、滑過或點格子看當天明細
