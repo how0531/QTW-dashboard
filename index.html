@@ -570,7 +570,7 @@
   const catOf = (name, given) => {
     if (given && String(given).trim()) return String(given).trim();
     if (/隔日沖/.test(name)) return '隔日沖';
-    if (/(^|_)沖空(_|$)/.test(name)) return '當沖做空';
+    if (/(^|_)沖空(_|$)|當沖\(空\)/.test(name)) return '當沖做空';  // 寶錸卡片的名稱是「當沖(空)-…」，新策略還沒進策略對照時也歸對分類
     if (/多$/.test(name)) return '波段做多';
     return '其他';
   };
@@ -633,6 +633,7 @@
     rate: (v) => (v == null ? '—' : (v * 100).toFixed(0) + '%'),
     int: (v) => (v == null ? '—' : d3.format(',')(v)),
     price: (v) => (v == null ? '—' : String(+Number(v).toFixed(2))),
+    noClose: (p) => (p.close_price == null ? '收盤價未取得' : String(+Number(p.close_price).toFixed(2))), // 收盤價沒取得：不顯示未實現，也不拿別的價格頂替
     iso: (s) => { const m = /(\d{4})\D(\d{1,2})\D(\d{1,2})/.exec(String(s || '')); return m ? m[1] + '-' + m[2].padStart(2, '0') + '-' + m[3].padStart(2, '0') : ''; },
     day: (s) => { const p = F.iso(s).split('-'); return p.length === 3 ? Number(p[1]) + '/' + Number(p[2]) : '—'; },
     tone: (v) => (v == null || v === 0 ? '' : v > 0 ? 'up' : 'down'),
@@ -1465,10 +1466,10 @@
       two(tr, p.name || p.code, shortOf(p.strategy || '') + '・' + F.day(p.entry_date) + ' 進場', 't dsk');
       td(tr, p.side === 'short' ? '空' : '多', 't dsk');
       td(tr, F.price(p.avg_cost), 'dsk');
-      td(tr, F.price(p.close_price), 'dsk');
+      td(tr, F.noClose(p), 'dsk');
       td(tr, F.pct(p.unrealized_pct), 'dsk ' + F.tone(p.unrealized_pct));
       const mc = el('td', 'mob l t two'); mc.appendChild(el('span', null, (p.name || p.code) + '　' + (p.side === 'short' ? '空' : '多')));
-      mc.appendChild(el('span', 'sub', shortOf(p.strategy || '') + '・均價 ' + F.price(p.avg_cost) + '・收盤 ' + F.price(p.close_price))); tr.appendChild(mc);
+      mc.appendChild(el('span', 'sub', shortOf(p.strategy || '') + '・均價 ' + F.price(p.avg_cost) + '・' + (p.close_price == null ? '收盤價未取得' : '收盤 ' + F.price(p.close_price)))); tr.appendChild(mc);
       td(tr, F.pct(p.unrealized_pct), 'mob ' + F.tone(p.unrealized_pct));
       tb.appendChild(tr);
     });
@@ -1616,12 +1617,12 @@
       td(tr, F.day(p.entry_date), 'dsk');
       td(tr, heldOf(p), 'dsk');
       td(tr, F.price(p.avg_cost), 'dsk');
-      td(tr, F.price(p.close_price), 'dsk');
+      td(tr, F.noClose(p), 'dsk');
       td(tr, F.pct(p.unrealized_pct), 'dsk ' + F.tone(p.unrealized_pct));
       const mc = el('td', 'mob l t two');
       mc.appendChild(stockLine(p.code, p.name, sideOf(p.side) + (s.port ? '・' + nameOf(p.strategy) : '')));
       mc.appendChild(el('span', 'sub', F.day(p.entry_date) + ' 進場・持有 ' + heldOf(p)));
-      mc.appendChild(el('span', 'sub', '均價 ' + F.price(p.avg_cost) + '・收盤 ' + F.price(p.close_price)));
+      mc.appendChild(el('span', 'sub', '均價 ' + F.price(p.avg_cost) + '・' + (p.close_price == null ? '收盤價未取得' : '收盤 ' + F.price(p.close_price))));
       tr.appendChild(mc);
       td(tr, F.pct(p.unrealized_pct), 'mob ' + F.tone(p.unrealized_pct));
       pb.appendChild(tr);
