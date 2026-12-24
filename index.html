@@ -76,13 +76,26 @@
   .mark svg { flex: none; }
   .mark b { font-size: 17px; font-weight: 700; letter-spacing: .08em; white-space: nowrap; }
   .mark span { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .fresh { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .fresh { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); white-space: nowrap; min-width: 0; }
+  .fresh #loaded { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .fresh .stale { color: var(--warn); font-weight: 700; }
   .btn { display: inline-flex; align-items: center; gap: 6px; height: var(--hit); padding: 0 12px; border-radius: var(--radius-control); border: 1px solid var(--border); background: transparent; color: var(--text); cursor: pointer; font-size: 14px; font-weight: 500; }
   .btn:hover { background: var(--raised); border-color: var(--control); }
   .btn:active { transform: translateY(1px); }
   .btn svg { flex: none; color: var(--muted); }
   .icon-btn { width: var(--hit); padding: 0; justify-content: center; }
+  /* 設定選單：右上角小面板，位置貼著設定鈕，手機寬度不超出畫面 */
+  .set-wrap { position: relative; }
+  .set-menu { position: absolute; right: 0; top: calc(100% + 8px); z-index: 6; width: min(340px, calc(100vw - 32px)); padding: 14px 16px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); box-shadow: var(--tip-shadow); white-space: normal; font-size: 14px; }
+  .set-f { margin: 0; padding: 0; border: 0; min-width: 0; }
+  .set-f legend { padding: 0; margin-bottom: 6px; font-size: 13px; font-weight: 700; letter-spacing: .06em; color: var(--muted); }
+  .set-o { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 10px; align-items: start; padding: 8px; border-radius: 4px; cursor: pointer; }
+  .set-o:hover { background: var(--raised); }
+  .set-o input { width: 16px; height: 16px; margin: 4px 0 0; accent-color: var(--seg-on); }
+  .set-t { font-size: 15px; font-weight: 700; }
+  .set-t small { display: block; margin-top: 2px; font-size: 13px; font-weight: 500; color: var(--muted); line-height: 1.55; }
+  .set-n { margin: 8px 0 0; padding-top: 10px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--muted); line-height: 1.55; }
+  .lead-s .hl.algo { color: var(--muted); }
   :root:not([data-theme="dark"]) .i-sun, :root[data-theme="dark"] .i-moon { display: none; }
 
   /* 紙面 */
@@ -336,6 +349,7 @@
     .chart.bub-chart { height: 270px; }
     .bar-in { padding-inline: 16px; gap: 8px; height: 56px; }
     .mark span { display: none; }
+    .mark { flex: none; }  /* 不讓帳頭被壓縮，不然名稱會蓋到右邊「電腦 M/D 推送」；右邊那段自己縮成省略號 */
     .page { padding-inline: 16px; padding-top: 22px; }
     h1 { font-size: 26px; }
     .title { margin-bottom: -10px; }
@@ -388,6 +402,17 @@
       <span id="loaded">讀取中…</span>
       <button class="btn" id="reload" type="button" aria-label="重新整理"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6"/><path d="M20.5 3.5V8H16"/></svg><span class="lbl">重新整理</span></button>
       <button class="btn icon-btn" id="theme" type="button" aria-label="切換成淺色" title="切換成淺色"><svg class="i-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg><svg class="i-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></button>
+      <div class="set-wrap" id="set-wrap">
+        <button class="btn icon-btn" id="set-btn" type="button" aria-label="設定" title="設定" aria-haspopup="dialog" aria-expanded="false" aria-controls="set-menu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
+        <div class="set-menu" id="set-menu" role="dialog" aria-label="設定" hidden>
+          <fieldset class="set-f">
+            <legend>報酬率算法</legend>
+            <label class="set-o"><input type="radio" name="ret" value="sum"><span class="set-t">每筆相加<small>預設。每趟報酬直接加起來，不管那趟買多少；和電腦資料核對的就是這個。</small></span></label>
+            <label class="set-o"><input type="radio" name="ret" value="wtd"><span class="set-t">總損益 ÷ 總投入<small>每筆以 1 張計（網站不公開實際張數和金額），進場價高的趟比重大：Σ(報酬×進場價) ÷ Σ進場價。不是實際投入金額。</small></span></label>
+          </fieldset>
+          <p class="set-n">風控燈號（回撤上限、連虧）一律照每筆相加算，不受這個設定影響。</p>
+        </div>
+      </div>
     </div>
   </div>
 </header>
@@ -410,10 +435,10 @@
   </section>
 
   <section class="card" aria-labelledby="st-h">
-    <div class="card-h"><h2 id="st-h">各策略</h2><span class="meta">點一列看每趟進出場</span><button class="btn" id="pick-btn" type="button" aria-haspopup="dialog">自選組合</button></div>
+    <div class="card-h"><h2 id="st-h">各策略</h2><span class="meta"><span>點一列看每趟進出場</span><span class="algo-t"></span></span><button class="btn" id="pick-btn" type="button" aria-haspopup="dialog">自選組合</button></div>
     <div class="tbl-wrap closing">
       <table>
-        <thead><tr><th>名稱</th><th class="spark-h" title="每列畫在同一個刻度上，可以直接比較">走勢</th><th>趟數</th><th title="累積報酬 ÷ 趟數">平均每趟</th><th>累積報酬</th><th>持倉</th><th class="chev"></th></tr></thead>
+        <thead><tr><th>名稱</th><th class="spark-h" title="每列畫在同一個刻度上，可以直接比較">走勢</th><th>趟數</th><th class="avg-h" title="累積報酬 ÷ 趟數">平均每趟</th><th class="ret-h">累積報酬</th><th>持倉</th><th class="chev"></th></tr></thead>
         <tbody class="pick" id="st-body"></tbody>
       </table>
     </div>
@@ -452,7 +477,7 @@
     <div class="cal-grid" id="cal-grid"></div>
     <div class="cal-foot">
       <span class="cal-legend" aria-hidden="true">賠<i class="cal-sw g4"></i><i class="cal-sw g3"></i><i class="cal-sw g2"></i><i class="cal-sw g1"></i><i class="cal-sw r1"></i><i class="cal-sw r2"></i><i class="cal-sw r3"></i><i class="cal-sw r4"></i>賺</span>
-      <span class="meta">每格＝當天出場各趟報酬加總（已實現、扣手續費和稅）。顏色深淺分 1%、5%、10% 四級。</span>
+      <span class="meta">每格＝<span id="cal-note">當天出場各趟報酬加總</span>（已實現、扣手續費和稅）。顏色深淺分 1%、5%、10% 四級。</span>
     </div>
   </section>
 
@@ -471,7 +496,7 @@
     </div>
   </details>
 
-  <p class="foot">只顯示報酬 %，不顯示金額和張數。累積報酬是每趟報酬直接相加，不是帳戶報酬率；勝負只看價差。<span id="foot-port" hidden>投組是成員策略的每趟報酬相加，總績效不重複計算。</span>紅色賺、綠色賠。每 5 分鐘自動更新。<span id="k-check"></span></p>
+  <p class="foot">只顯示報酬 %，不顯示金額和張數。<span id="foot-algo">累積報酬是每趟報酬直接相加，不是帳戶報酬率；</span>勝負只看價差。<span id="foot-port" hidden>投組是成員策略的每趟報酬相加，總績效不重複計算。</span>紅色賺、綠色賠。每 5 分鐘自動更新。<span id="k-check"></span></p>
   </div>
 
   <div class="view" id="detail" hidden>
@@ -495,7 +520,7 @@
       <div class="card-h"><h2 id="d-mem-h">成員策略</h2><span class="meta">線條樣式對應走勢圖上的細線，點一列看那支策略</span></div>
       <div class="tbl-wrap">
         <table>
-          <thead><tr><th>策略</th><th class="spark-h" title="每列畫在同一個刻度上，可以直接比較">走勢</th><th>趟數</th><th title="累積報酬 ÷ 趟數">平均每趟</th><th>累積報酬</th><th>持倉</th><th class="chev"></th></tr></thead>
+          <thead><tr><th>策略</th><th class="spark-h" title="每列畫在同一個刻度上，可以直接比較">走勢</th><th>趟數</th><th class="avg-h" title="累積報酬 ÷ 趟數">平均每趟</th><th class="ret-h">累積報酬</th><th>持倉</th><th class="chev"></th></tr></thead>
           <tbody class="pick" id="d-mem-body"></tbody>
         </table>
       </div>
@@ -530,7 +555,7 @@
       <div class="more-wrap" id="d-more-wrap" hidden><button class="btn" id="d-more" type="button"></button></div>
     </section>
 
-    <p class="foot">報酬是每趟扣手續費和稅之後的報酬率，累積報酬是直接相加。勝負只看價差。持有時間：當天進出算到秒，跨日算天數。紅色賺、綠色賠。</p>
+    <p class="foot">報酬是每趟扣手續費和稅之後的報酬率，<span id="d-foot-algo">累積報酬是直接相加。</span>勝負只看價差。持有時間：當天進出算到秒，跨日算天數。紅色賺、綠色賠。</p>
   </div>
 </main>
 
@@ -652,6 +677,32 @@
   let choice = store.get('qtw-lines') || {};  // 使用者點過的開關：{策略: true/false}
   let hidden = new Set();
 
+  // ---- 報酬率算法（右上角設定，記在這台裝置）----
+  // sum＝每筆相加（預設）：累積報酬＝每趟報酬直接相加。
+  // wtd＝總損益 ÷ 總投入：網站不放金額和張數，所以每趟都以 1 張計，Σ(報酬×進場價) ÷ Σ進場價；缺進場價的趟不算。
+  // 每個累積數字都拆成（分子, 分母）：每筆相加＝（報酬, 1），總損益÷總投入＝（報酬×進場價, 進場價），
+  // 日、週、月、拖選區間、投組、含持倉全走同一套 val()，走勢終點和總數字不會算成兩種。
+  let RET = store.get('qtw-ret') === 'wtd' ? 'wtd' : 'sum';
+  const tPart = (t, w = RET === 'wtd') => (w ? (t.entry_price > 0 && t.return_pct != null ? [t.return_pct * t.entry_price, t.entry_price] : [0, 0]) : [t.return_pct || 0, 1]);
+  // 持倉以均價當 1 張的投入；收盤價沒取得的不算
+  const pPart = (p, w = RET === 'wtd') => (w ? (p.avg_cost > 0 && p.close_price != null && p.unrealized_pct != null ? [p.unrealized_pct * p.avg_cost, p.avg_cost] : [0, 0]) : [p.unrealized_pct || 0, 1]);
+  const val = (n, d, w = RET === 'wtd') => (w ? (d > 0 ? n / d : null) : n);  // 分母是 0（沒有可算的趟）就沒有數字，畫面寫「—」
+  // 一組趟和持倉：ret 已實現、unr 持倉未實現、retP 含持倉、sum 每趟報酬直接相加（核對、平均每趟用，不跟算法變）、skip 缺進場價沒算的趟
+  const tally = (ts, ps) => {
+    const a = ts.map((t) => tPart(t)), b = ps.map((q) => pPart(q));
+    const n = d3.sum(a, (x) => x[0]), d = d3.sum(a, (x) => x[1]), pn = d3.sum(b, (x) => x[0]), pd = d3.sum(b, (x) => x[1]);
+    return { ret: val(n, d), unr: val(pn, pd), retP: val(n + pn, d + pd), sum: d3.sum(ts, (t) => t.return_pct || 0), skip: RET === 'wtd' ? a.filter((x) => !x[1]).length : 0 };
+  };
+  // 依出場日累加的走勢：cn、cd 是累積分子分母（每日柱、拖選一段用它們算區間），v 是每天的累積報酬
+  const cumOf = (ts, dates, wtd) => {
+    const by = d3.rollup(ts, (v) => { const a = v.map((t) => tPart(t, wtd)); return [d3.sum(a, (x) => x[0]), d3.sum(a, (x) => x[1])]; }, (t) => t.d);
+    let n = 0, d = 0; const cn = [], cd = [];
+    dates.forEach((k) => { const p = by.get(k); if (p) { n += p[0]; d += p[1]; } cn.push(n); cd.push(d); });
+    return { cn, cd, v: cn.map((x, i) => val(x, cd[i], wtd) ?? 0) };
+  };
+  const algoNote = () => (RET === 'wtd' ? '算法：總損益÷總投入（每筆以 1 張計）' : '算法：每筆相加');
+  const skipNote = (k) => (k ? `${k} 趟缺進場價，沒算進去` : '');
+
   // ---- 交易統計（參考 TradeTrack-Pro）----
   // 獲利因子、賺賠比用每趟扣手續費和稅之後的報酬；連勝連敗和勝率一樣只看價差，平手不算也不中斷
   const exitKey = (t) => (t.d || F.iso(t.exit_date)) + ' ' + F.hms(t.exit_time);
@@ -678,7 +729,7 @@
     if (!s.n && !s.pos) return null;
     const dd = Math.max(0, -(s.nowDD || 0) - (s.unrLoss || 0)), run = s.streak && s.streak.w < 0 ? s.streak.n : 0;
     const lv = dd >= s.ddLim - 1e-9 || run >= s.stLim ? 2 : dd >= s.ddLim / 2 - 1e-9 || (s.stLim >= 3 && run >= s.stLim - 1) ? 1 : 0;
-    return { lv, label: RISK_L[lv], dd, run, text: `距高點 ${F.pct(-dd)}${s.unrLoss < 0 ? '（含持倉虧損）' : ''}／上限 ${Math.round(s.ddLim * 1000) / 10}%・連虧 ${run}／${s.stLim} 趟` };
+    return { lv, label: RISK_L[lv], dd, run, text: `距高點 ${F.pct(-dd)}${s.unrLoss < 0 ? '（含持倉虧損）' : ''}／上限 ${Math.round(s.ddLim * 1000) / 10}%・連虧 ${run}／${s.stLim} 趟${RET === 'wtd' ? '（風控照每筆相加算）' : ''}` };
   };
   const riskTag = (r) => { if (!r) return el('span', 'meta', '—'); const t = el('span', 'risk lv' + r.lv, r.label); t.title = r.text; return t; };
   const ratio = (v) => (v == null || v === Infinity ? '—' : v.toFixed(2));
@@ -699,11 +750,11 @@
     // 勝負只看價差（進出場價），不扣手續費；未實現＝各檔未實現 % 加總（和累積報酬一樣每趟直接相加）
     const tBy = d3.group(trips, (t) => t.strategy), pBy = d3.group(positions, (p) => p.strategy);
     const agg = (ts, ps) => {
-      const n = ts.length, ret = d3.sum(ts, (t) => t.return_pct || 0), wl = ts.map(winOf);
+      const n = ts.length, wl = ts.map(winOf);
       return {
         n, w: wl.filter((v) => v > 0).length, l: wl.filter((v) => v < 0).length, t: wl.filter((v) => !v).length,
-        ret, ...tradeStats(ts),
-        pos: ps.length, unr: d3.sum(ps, (p) => p.unrealized_pct || 0), unrLoss: d3.sum(ps, (p) => Math.min(0, p.unrealized_pct || 0)),
+        ...tally(ts, ps), ...tradeStats(ts),
+        pos: ps.length, unrLoss: d3.sum(ps, (p) => Math.min(0, p.unrealized_pct || 0)),  // 風控用，永遠照每筆相加
       };
     };
     const strat = rows.map((r) => {
@@ -730,28 +781,27 @@
       strat.filter((s) => s.cat === c).sort((a, b) => a.order - b.order || a.name.localeCompare(b.name, 'zh-Hant')).forEach((s, i) => { s.color = pal[i % pal.length]; s.dash = DASH[(i % pal.length + Math.floor(i / pal.length)) % DASH.length]; });  // 同一個顏色每輪換線型：3 色分類的第 1、4 支才不會一模一樣
     });
     // 總數字：和電腦資料核對＝全部每趟報酬加總 vs 最近一次同步時 daily_pnl 的 ALL cum_pct
-    const n = trips.length, ret = d3.sum(trips, (t) => t.return_pct || 0);
+    const n = trips.length, T = tally(trips, positions);
     const cum = (D.sync || []).map((r) => r['ALL cum_pct']).filter((v) => v != null).pop();
     const kpi = {
-      ret, n, win: n ? trips.filter((t) => winOf(t) > 0).length / n : null, ...tradeStats(trips),
-      pos: positions.length, unr: d3.sum(positions, (p) => p.unrealized_pct || 0),
-      check: cum == null ? '待同步' : Math.abs(ret - cum) <= 0.00005 * Math.max(1, n) + 1e-7 ? '一致' : '不一致',
+      ...T, n, win: n ? trips.filter((t) => winOf(t) > 0).length / n : null, ...tradeStats(trips),
+      pos: positions.length,
+      check: cum == null ? '待同步' : Math.abs(T.sum - cum) <= 0.00005 * Math.max(1, n) + 1e-7 ? '一致' : '不一致',  // 核對永遠用每筆相加，切算法不會誤報
     };
     // 每趟報酬依出場日累加，總績效是全部策略加總
     const dates = [...new Set(trips.map((t) => t.d))].sort();
-    const byDay = d3.rollup(trips, (v) => d3.sum(v, (t) => t.return_pct || 0), (t) => t.strategy, (t) => t.d);
-    const series = new Map();
+    // 走勢：照現在選的算法算；風控的距高點永遠用每筆相加的走勢
+    const series = new Map(), wtd = RET === 'wtd';
     strat.forEach((s) => {
-      const m = byDay.get(s.name);
-      if (!m) return;
-      let c = 0;
-      series.set(s.name, dates.map((d) => (c += m.get(d) || 0)));
+      const ts = tBy.get(s.name);
+      if (!ts) return;
+      const c = cumOf(ts, dates, wtd);
+      series.set(s.name, c);
+      s.nowDD = statsOf(dates, wtd ? cumOf(ts, dates, false).v : c.v).nowDD;
     });
-    let c = 0;
-    const dayTot = d3.rollup(trips, (v) => d3.sum(v, (t) => t.return_pct || 0), (t) => t.d);
-    const total = dates.map((d) => (c += dayTot.get(d) || 0));
+    const total = cumOf(trips, dates, wtd);
     // 風控：每支策略現在離自己的高點多少、連虧幾趟
-    strat.forEach((s) => { const v = series.get(s.name); s.nowDD = v ? statsOf(dates, v).nowDD : 0; s.risk = riskOf(s); });
+    strat.forEach((s) => { if (!series.has(s.name)) s.nowDD = 0; s.risk = riskOf(s); });
     M = { strat, ports, portOf, dates, series, total, positions, lastPosDate, trips, kpi };
     applyDefaults();
   };
@@ -767,7 +817,7 @@
   const ordered = () => {
     const out = [];
     const cats = [...new Set(M.strat.map((s) => s.cat))].sort((a, b) => (CATS.indexOf(a) + 1 || 99) - (CATS.indexOf(b) + 1 || 99));
-    cats.forEach((c) => out.push({ cat: c, items: M.strat.filter((s) => s.cat === c).sort((a, b) => (b.n > 0) - (a.n > 0) || b.ret - a.ret || a.name.localeCompare(b.name, 'zh-Hant')) }));
+    cats.forEach((c) => out.push({ cat: c, items: M.strat.filter((s) => s.cat === c).sort((a, b) => (b.n > 0) - (a.n > 0) || (b.ret ?? -9) - (a.ret ?? -9) || a.name.localeCompare(b.name, 'zh-Hant')) }));
     return out;
   };
 
@@ -792,7 +842,7 @@
       const d = M.dates[M.dates.length - 1];
       const ts = M.trips.filter((t) => t.d === d);
       add(F.day(d) + ' 出場 '); add(String(ts.length), 'n'); add(' 趟，合計 ');
-      const r = d3.sum(ts, (t) => t.return_pct || 0); add(F.pct(r), 'n ' + F.tone(r)); add('。');
+      const r = tally(ts, []).ret; add(F.pct(r), 'n ' + F.tone(r)); add('。');
     }
     if (M.positions.length) {
       const worst = M.positions.reduce((a, b) => ((b.unrealized_pct ?? 0) < (a.unrealized_pct ?? 0) ? b : a));
@@ -808,8 +858,9 @@
     const add = (t, cls) => s.appendChild(cls ? el('span', cls, t) : document.createTextNode(t));
     add('已實現，'); add(F.int(k.n), 'n'); add(' 趟');
     if (M.dates.length) { add('・' + F.day(M.dates[0]) + ' 到 ' + F.day(M.dates[M.dates.length - 1])); }
-    // 含持倉：已實現加上持倉各檔未實現（同一套直接相加）
-    const wp = $('k-wp'); wp.textContent = F.pct(k.ret + (k.pos ? k.unr : 0)); wp.className = 'kpi-v ' + F.tone(k.ret + (k.pos ? k.unr : 0));
+    s.appendChild(el('span', 'hl algo', algoNote() + (k.skip ? '・' + skipNote(k.skip) : '')));
+    // 含持倉：已實現加上持倉各檔未實現（同一套算法）
+    const wp = $('k-wp'); wp.textContent = F.pct(k.retP); wp.className = 'kpi-v ' + F.tone(k.retP);
     $('k-wp-s').textContent = k.pos ? (M.lastPosDate ? F.day(M.lastPosDate) + ' 收盤' : '') : '沒有持倉，等於已實現';
   };
   // 創新高：累積報酬比之前每一天都高（而且大於 0）的那幾天
@@ -846,23 +897,23 @@
   // 依現在選的週期把每天的序列併起來再畫
   const plotF = (box, empty, o) => {
     if (freq === 'd') return plot(box, empty, { ...o, note: o.note && ((i) => o.note([o.dates[i]])) });
-    const P = byFreq(o.dates, freq), pick = (v) => P.idx.map((i) => v[i]);
+    const P = byFreq(o.dates, freq), pick = (v) => P.idx.map((i) => v[i]), pk = (s) => ({ ...s, v: pick(s.v), cn: pick(s.cn), cd: pick(s.cd) });
     // 創新高、距高點、回撤照每天算：那段收盤要站上之前每一天的最高點才算創新高
     let top = 0; const tops = o.main.v.map((x) => (top = Math.max(top, x))), ddD = o.main.v.map((x, i) => x - tops[i]);
     const hi = P.idx.map((_, j) => j).filter((j) => ddD[P.idx[j]] > -1e-9 && tops[P.idx[j]] > (j ? tops[P.idx[j - 1]] : 0) + 1e-9);
     const ddLow = P.idx.map((ii, j) => d3.min(ddD.slice(j ? P.idx[j - 1] + 1 : 0, ii + 1)));
     return plot(box, empty, {
       ...o, unit: freq, n: o.dates.length, dates: P.keys, from: o.from && FREQ[freq].key(o.from), hi, dd: pick(ddD), ddLow,
-      main: { ...o.main, v: pick(o.main.v) }, lines: (o.lines || []).map((l) => ({ ...l, v: pick(l.v) })),
+      main: pk(o.main), lines: (o.lines || []).map(pk),
       when: (i) => periodName(freq, P.keys[i], o.dates[P.idx[i]]),
       note: o.note && ((i) => o.note(P.groups[i])),
     });
   };
   // 大數字下面一行：含持倉＝已實現加上持倉各檔未實現（同一套直接相加），有持倉才寫
-  const withPos = (box, ret, unr, pos, date) => {
+  const withPos = (box, retP, pos, date) => {
     if (!pos) return;
     const line = el('span', 'hl');
-    line.append('含持倉 ', el('span', 'n', F.pct(ret + unr)), date ? '（' + F.day(date) + ' 收盤）' : '');
+    line.append('含持倉 ', el('span', 'n', F.pct(retP)), date ? '（' + F.day(date) + ' 收盤）' : '');
     box.appendChild(line);
   };
 
@@ -904,7 +955,7 @@
     const tot = el('div', 'tg total');
     tot.appendChild(swatch(getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(), '', 3));
     tot.appendChild(el('span', 'tg-name', '總績效'));
-    const tv = el('span', 'n ' + F.tone(M.total[M.total.length - 1] || 0), F.pct(M.total.length ? M.total[M.total.length - 1] : 0)); tot.appendChild(tv);
+    const tl = M.total.v.length ? M.total.v[M.total.v.length - 1] : 0, tv = el('span', 'n ' + F.tone(tl), F.pct(tl)); tot.appendChild(tv);
     box.appendChild(tot);
     let idle = 0;
     ordered().forEach(({ cat, items }) => {
@@ -957,19 +1008,21 @@
     const U = FREQ[o.unit || 'd'], daily = U === FREQ.d;
     const t0 = U.step.offset(new Date(o.dates[0] + 'T00:00:00Z'), -1);
     const XS = [t0, ...o.dates.map((d) => new Date(d + 'T00:00:00Z'))];
-    const MV = [0, ...o.main.v];
+    const MV = [0, ...o.main.v], MN = [0, ...o.main.cn], MD = [0, ...o.main.cd];
+    // 一段的報酬：兩個點之間的分子分母各自相減再算（每筆相加＝直接相減）。每日柱、拖選一段都走這裡
+    const rg = (N, D, i, j) => val(N[j] - N[i], D[j] - D[i]) ?? 0;
     // 創新高和回撤一律用全部歷史算，切期間也不會變
     // 週、月由 plotF 傳每天算好的 hi、dd、ddLow 進來（只看收盤會把沒過前高的週誤標成創新高）
     const HI = new Set((o.hi || highsOf(o.main.v)).map((i) => i + 1));
     let top = 0; const DD = o.dd ? [0, ...o.dd] : MV.map((v) => { top = Math.max(top, v); return v - top; });
     const LOW = o.ddLow ? [0, ...o.ddLow] : DD;  // 下方回撤圖：週、月畫那段裡最深的一天
-    const DAY = MV.map((v, i) => (i ? v - MV[i - 1] : 0));
+    const DAY = MV.map((v, i) => (i ? rg(MN, MD, i - 1, i) : 0));
     // 期間：從 o.from 那天開始，前一個點留著當起點
     let s0 = 0;
     if (o.from) { const k = o.dates.findIndex((d) => d >= o.from); s0 = k <= 0 ? 0 : k; }
     const cut = (a) => a.slice(s0);
-    const xs = cut(XS), mainV = cut(MV), dd = cut(DD), low = cut(LOW), day = cut(DAY);
-    const lines = (o.lines || []).map((l) => ({ ...l, v: cut([0, ...l.v]) }));
+    const xs = cut(XS), mainV = cut(MV), dd = cut(DD), low = cut(LOW), day = cut(DAY), mainN = cut(MN), mainD = cut(MD);
+    const lines = (o.lines || []).map((l) => ({ ...l, v: cut([0, ...l.v]), cn: cut([0, ...l.cn]), cd: cut([0, ...l.cd]) }));
     // 起點放在期間開始的前一天（那時的數字就是前一個點的數字），不要拉回很久以前的出場日
     if (s0 > 0) { const f = U.step.offset(new Date((daily ? o.from : o.dates[s0]) + 'T00:00:00Z'), -1); if (f > xs[0]) xs[0] = f; }
     const full = (i) => i + s0;  // 畫面上的第 i 點 → 全部資料的第幾點
@@ -1097,16 +1150,16 @@
       const hd = tip.append('div').attr('class', 'd');
       hd.append('span').text((a === b ? nameAt(a) : nameAt(a) + ' 到 ' + nameAt(b)) + '・' + (b - a + 1) + ' 個' + (daily ? '出場日' : U === FREQ.w ? '週' : '月'));
       const row = (sw, name, v, cls) => { const r = tip.append('div').attr('class', 'r ' + (cls || '')); r.node().appendChild(sw); r.append('span').text(name); r.append('span').attr('class', 'n ' + F.tone(v)).text(F.pct(v)); };
-      row(swatch(accent, '', 3), '這段' + o.main.name, mainV[b] - mainV[a - 1], 'tot');
+      row(swatch(accent, '', 3), '這段' + o.main.name, rg(mainN, mainD, a - 1, b), 'tot');
       // 這段期間裡最多跌了多少（從這段開始時的數字算高點）
       let pk = mainV[a - 1], worst = 0; for (let i = a; i <= b; i++) { pk = Math.max(pk, mainV[i]); worst = Math.min(worst, mainV[i] - pk); }
       if (worst < 0) { const r = tip.append('div').attr('class', 'r dd'); r.append('span'); r.append('span').text('這段最大回撤'); r.append('span').attr('class', 'n down').text(F.pct(worst)); }
-      lines.map((l) => ({ l, v: l.v[b] - l.v[a - 1] })).filter((d) => Math.abs(d.v) > 1e-9).sort((p, q) => q.v - p.v).forEach((d) => row(swatch(d.l.color, d.l.dash), d.l.short, d.v));
+      lines.map((l) => ({ l, v: rg(l.cn, l.cd, a - 1, b) })).filter((d) => Math.abs(d.v) > 1e-9).sort((p, q) => q.v - p.v).forEach((d) => row(swatch(d.l.color, d.l.dash), d.l.short, d.v));
       tip.append('div').attr('class', 'd').style('margin', '4px 0 0').text('點圖上任一處取消');
       const scale = box.clientWidth / W, tw = tip.node().offsetWidth;
       let lft = ((x1 + x2) / 2) * scale - tw / 2; lft = Math.max(0, Math.min(box.clientWidth - tw, lft));
       tip.style('left', lft + 'px').style('top', '8px');
-      svg.attr('aria-description', `已選 ${a === b ? nameAt(a) : nameAt(a) + ' 到 ' + nameAt(b)}，${o.main.name} ${F.pct(mainV[b] - mainV[a - 1])}`);
+      svg.attr('aria-description', `已選 ${a === b ? nameAt(a) : nameAt(a) + ' 到 ' + nameAt(b)}，${o.main.name} ${F.pct(rg(mainN, mainD, a - 1, b))}`);
     };
     const clearSel = () => { sel.a = sel.b = null; sel.drag = null; clearTimeout(sel.timer); selR.style('display', 'none'); selE.forEach((e) => e.style('display', 'none')); svg.attr('aria-description', null); };
     const hide = () => { clearSel(); hideTip(); };
@@ -1147,10 +1200,11 @@
   // 圖上方那行：最大回撤、上次創新高
   const perfMeta = (el_, st) => {
     el_.replaceChildren();
-    if (!st) return;
     const add = (t, cls) => el_.appendChild(cls ? el('span', cls, t) : document.createTextNode(t));
+    if (!st) return;
     add('最大回撤 '); add(st.maxDD < 0 ? F.pct(st.maxDD) : '0.00%', 'n' + (st.maxDD < 0 ? ' down' : ''));
     if (st.lastHigh) { add('・'); if (st.atHigh) add('現在就在最高點', 'n'); else { add('上次創新高 ' + F.day(st.lastHigh) + '，'); add(String(daysSince(st.lastHigh)), 'n'); add(' 天沒創新高'); } }
+    add('・' + algoNote());
   };
 
   // 期間（全部／近一月／近三月／今年）和週期（日／週／月）：總覽和策略明細共用，記住上次選的
@@ -1170,22 +1224,25 @@
 
   const renderChart = () => {
     const lines = [];
-    ordered().forEach(({ items }) => items.forEach((s) => { if (M.series.has(s.name) && !hidden.has(s.name)) lines.push({ color: s.color, dash: s.dash, short: s.short, v: M.series.get(s.name) }); }));
+    ordered().forEach(({ items }) => items.forEach((s) => { if (M.series.has(s.name) && s.ret != null && !hidden.has(s.name)) lines.push({ color: s.color, dash: s.dash, short: s.short, ...M.series.get(s.name) }); }));
     renderRange();
     $('side-btn').textContent = '疊上策略線' + (lines.length ? `（${lines.length}）` : '');
-    plotF($('chart'), $('chart-empty'), { dates: M.dates, from: rangeFrom(range), main: { v: M.total, name: '總績效' }, lines, emptyText: '還沒有出場紀錄，第一趟出場後會畫出走勢。', label: '總績效與各策略累積報酬走勢' });
-    perfMeta($('perf-meta'), M.dates.length ? statsOf(M.dates, M.total) : null);
+    const noEntry = M.kpi.ret == null && M.dates.length;  // 總損益÷總投入算不出來
+    plotF($('chart'), $('chart-empty'), { dates: noEntry ? [] : M.dates, from: rangeFrom(range), main: { ...M.total, name: '總績效' }, lines, emptyText: noEntry ? '這個算法要用進場價，出場的趟都沒有進場價，畫不出走勢。' : '還沒有出場紀錄，第一趟出場後會畫出走勢。', label: '總績效與各策略累積報酬走勢' });
+    perfMeta($('perf-meta'), M.dates.length && !noEntry ? statsOf(M.dates, M.total.v) : null);
   };
 
   // ---- 獲利日曆：每天＝當天出場各趟 return_pct 加總（和走勢圖每天的漲跌一樣） ----
   let calMonth = null, calPinned = false;
   const WD = '日一二三四五六';
-  const pct1 = (v) => (v > 0 ? '+' : v < 0 ? MINUS : '') + Math.abs(v * 100).toFixed(1) + '%';
+  const pct1 = (v) => (v == null ? '—' : v > 0 ? '+' : v < 0 ? MINUS : '') + Math.abs(v * 100).toFixed(1) + '%';
   const tintOf = (v) => { if (v == null) return ''; if (Math.abs(v) < 5e-7) return 'flat'; const a = Math.abs(v); return (v > 0 ? 'r' : 'g') + (a < 0.01 ? 1 : a < 0.05 ? 2 : a < 0.10 ? 3 : 4); };
   const monthAdd = (ym, k) => { const [y, m] = ym.split('-').map(Number); const d = new Date(Date.UTC(y, m - 1 + k, 1)); return d.toISOString().slice(0, 7); };
   const renderCalendar = () => {
     const today = new Date(Date.now() + TPE).toISOString().slice(0, 10);
-    const days = d3.rollup(M.trips, (v) => ({ r: d3.sum(v, (t) => t.return_pct || 0), n: v.length, by: d3.rollups(v, (w) => d3.sum(w, (t) => t.return_pct || 0), (t) => t.strategy) }), (t) => t.d);
+    // 每天、每週、每月＝那段出場的趟用同一套算法算（分子分母加起來再除，不是把各天的比率相加）
+    const pt = (v) => { const a = v.map((t) => tPart(t)); return [d3.sum(a, (x) => x[0]), d3.sum(a, (x) => x[1])]; };
+    const days = d3.rollup(M.trips, (v) => { const p = pt(v); return { p, r: val(p[0], p[1]), n: v.length, by: d3.rollups(v, (w) => { const q = pt(w); return val(q[0], q[1]); }, (t) => t.strategy) }; }, (t) => t.d);
     const lastData = M.dates.length ? M.dates[M.dates.length - 1].slice(0, 7) : today.slice(0, 7);
     const lo = M.dates.length ? M.dates[0].slice(0, 7) : today.slice(0, 7);
     const hi = today.slice(0, 7) > lastData ? today.slice(0, 7) : lastData;
@@ -1210,7 +1267,7 @@
       cell.appendChild(el('span', 'ps', n + ' 趟'));
     };
     rows.forEach((r) => {
-      let wr = 0, wn = 0;
+      let wr = [0, 0], wn = 0;
       const slim = r.filter(Boolean)[0] > today ? ' slim' : '';  // 整週都還沒到：只留日期，矮一點
       r.forEach((iso) => {
         if (!iso) { grid.appendChild(el('div', 'cal-d empty' + slim)); return; }
@@ -1218,15 +1275,15 @@
         // 開始有實盤紀錄之前、和今天之後的日子變淡
         const cls = 'cal-d' + slim + (iso > today ? ' future' : '') + (M.dates.length && iso < M.dates[0] ? ' pre' : '') + (iso === today ? ' today' : '');
         if (!o) { const c = el('div', cls); c.appendChild(el('span', 'dn', dn)); grid.appendChild(c); return; }
-        wr += o.r; wn += o.n;
+        wr = [wr[0] + o.p[0], wr[1] + o.p[1]]; wn += o.n;
         const c = el('button', cls + ' tint ' + tintOf(o.r)); c.type = 'button'; c.dataset.day = iso;
         c.setAttribute('aria-label', `${F.day(iso)}（${WD[new Date(iso + 'T00:00:00Z').getUTCDay()]}）${F.pct(o.r)}，${o.n} 趟`);
         c.appendChild(el('span', 'dn', dn)); value(c, o.r, o.n);
         grid.appendChild(c);
       });
       const wFirst = r.find(Boolean), wLast = r.filter(Boolean).pop();
-      const w = el('div', 'cal-d wk' + slim + (wn ? ' tint ' + tintOf(wr) : wFirst > today ? ' future' : M.dates.length && wLast < M.dates[0] ? ' pre' : ''));
-      if (wn) { w.appendChild(el('span', 'dn', '週')); value(w, wr, wn); }
+      const w = el('div', 'cal-d wk' + slim + (wn ? ' tint ' + tintOf(val(wr[0], wr[1])) : wFirst > today ? ' future' : M.dates.length && wLast < M.dates[0] ? ' pre' : ''));
+      if (wn) { w.appendChild(el('span', 'dn', '週')); value(w, val(wr[0], wr[1]), wn); }
       grid.appendChild(w);
     });
 
@@ -1236,7 +1293,7 @@
     const add = (t, cls) => s.appendChild(cls ? el('span', cls, t) : document.createTextNode(t));
     if (!inMonth.length) add('這個月還沒有出場紀錄。');
     else {
-      const r = d3.sum(inMonth, (o) => o.r), nt = d3.sum(inMonth, (o) => o.n);
+      const r = val(d3.sum(inMonth, (o) => o.p[0]), d3.sum(inMonth, (o) => o.p[1])), nt = d3.sum(inMonth, (o) => o.n);
       const up = inMonth.filter((o) => o.r > 0).length, dn = inMonth.filter((o) => o.r < 0).length;
       add(m + ' 月 '); add(F.pct(r), 'n ' + F.tone(r)); add('・出場 '); add(String(inMonth.length), 'n'); add(` 天、${nt} 趟（${up} 天賺、${dn} 天賠）`);
     }
@@ -1257,7 +1314,7 @@
     const hd = el('div', 'd'); hd.appendChild(el('span', null, F.day(iso) + '（' + WD[new Date(iso + 'T00:00:00Z').getUTCDay()] + '）')); hd.appendChild(el('span', null, o.n + ' 趟')); tip.appendChild(hd);
     const row = (sw, name, v, cls) => { const r = el('div', 'r ' + (cls || '')); r.appendChild(sw); r.appendChild(el('span', null, name)); r.appendChild(el('span', 'n ' + F.tone(v), F.pct(v))); tip.appendChild(r); };
     row(swatch(getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(), '', 3), '當天合計', o.r, 'tot');
-    o.by.slice().sort((a, b) => b[1] - a[1]).forEach(([name, v]) => { const st = M.strat.find((x) => x.name === name); row(st && st.color ? swatch(st.color, st.dash) : blank(), st ? st.short : shortOf(name), v); });
+    o.by.slice().sort((a, b) => (b[1] ?? -9) - (a[1] ?? -9)).forEach(([name, v]) => { const st = M.strat.find((x) => x.name === name); row(st && st.color ? swatch(st.color, st.dash) : blank(), st ? st.short : shortOf(name), v); });
     const cb = card.getBoundingClientRect(), bb = btn.getBoundingClientRect();
     const tw = tip.offsetWidth, th = tip.offsetHeight;
     let left = bb.left - cb.left + bb.width / 2 - tw / 2;
@@ -1382,10 +1439,10 @@
   // 同刻度小走勢：呼叫的表格先用 domOf 算好 sparkDom，整張表共用一個刻度才能直接比較
   let sparkDom = [0, 0];
   const serOf = (s) => {
-    if (!s.port) return M.series.get(s.name) || null;
-    const by = d3.rollup(M.trips.filter((t) => s.has.has(t.strategy)), (v) => d3.sum(v, (t) => t.return_pct || 0), (t) => t.d);
-    if (!by.size) return null;
-    let c = 0; return M.dates.map((d) => (c += by.get(d) || 0));
+    if (s.ret == null) return null;  // 總損益÷總投入算不出來（趟都缺進場價）：不畫一條假的 0 線
+    if (!s.port) return (M.series.get(s.name) || {}).v || null;
+    const ts = M.trips.filter((t) => s.has.has(t.strategy));
+    return ts.length ? cumOf(ts, M.dates, RET === 'wtd').v : null;
   };
   const domOf = (list) => { const vs = list.map(serOf).filter(Boolean).flat(); return [Math.min(0, d3.min(vs) ?? 0), Math.max(0, d3.max(vs) ?? 0)]; };
   const spark = (v, W = 120) => {
@@ -1418,8 +1475,8 @@
     const c = el('td', 't dsk' + (s.port ? ' two' : '')); c.appendChild(name()); if (s.port) c.appendChild(el('span', 'sub', memberText(s))); tr.appendChild(c);
     td(tr, '', 'dsk spark').appendChild(spark(serOf(s)));
     td(tr, F.int(s.n), 'dsk');
-    td(tr, s.n ? F.pct(s.ret / s.n) : '—', 'dsk').title = s.n ? `勝率 ${F.rate(s.w / s.n)}（${s.w} 勝 ${s.l} 負${s.t ? ' ' + s.t + ' 平' : ''}）` : '';
-    const withP = s.pos && Math.abs(s.unr) > 1e-9 ? '含持倉 ' + F.pct(s.ret + s.unr) : null;
+    td(tr, s.n ? F.pct(s.sum / s.n) : '—', 'dsk').title = s.n ? `勝率 ${F.rate(s.w / s.n)}（${s.w} 勝 ${s.l} 負${s.t ? ' ' + s.t + ' 平' : ''}）` : '';
+    const withP = s.pos && Math.abs(s.unr ?? 0) > 1e-9 ? '含持倉 ' + F.pct(s.retP) : null;
     if (withP) tr.classList.add('has-sub');
     two(tr, F.pct(s.ret), withP, 'dsk ' + F.tone(s.ret));
     td(tr, F.int(s.pos), 'dsk').title = s.pos ? '未實現 ' + F.pct(s.unr) : '';
@@ -1427,7 +1484,7 @@
     const mc = el('td', 'mob l t two'); mc.appendChild(name());
     if (s.port) mc.appendChild(el('span', 'sub', memberText(s)));
     // 第二行每一段不從中間斷開；手機的含持倉放這裡，右欄才不會擠掉名稱
-    const parts = s.n || s.pos ? [s.n + ' 趟', s.n ? '每趟 ' + F.pct(s.ret / s.n) : null, s.pos ? '持倉 ' + s.pos : null, withP].filter(Boolean) : ['還沒有交易'];
+    const parts = s.n || s.pos ? [s.n + ' 趟', s.n ? '每趟 ' + F.pct(s.sum / s.n) : null, s.pos ? '持倉 ' + s.pos : null, withP].filter(Boolean) : ['還沒有交易'];
     const sub = el('span', 'sub'); parts.forEach((t, i) => { if (i) sub.append('・'); sub.appendChild(el('span', 'nw', t)); }); mc.appendChild(sub);
     tr.appendChild(mc);
     // 手機：小走勢放在累積報酬下面，名稱那欄才不會被擠窄
@@ -1553,12 +1610,13 @@
     const trips = M.trips.filter(inSubj(s));
     const pos = M.positions.filter(inSubj(s)).sort((a, b) => (a.unrealized_pct ?? 0) - (b.unrealized_pct ?? 0));
     const dts = [...new Set(trips.map((t) => t.d))].sort();
-    const byDay = d3.rollup(trips, (v) => ({ r: d3.sum(v, (t) => t.return_pct || 0), n: v.length }), (t) => t.d);
+    const byDay = d3.rollup(trips, (v) => ({ r: tally(v, []).ret, n: v.length }), (t) => t.d);
     // 依股票彙總：交易過的和現在持有的都算
     const stocks = new Map();
-    const stockOf = (code, nm) => { const k = code || nm || '—'; if (!stocks.has(k)) stocks.set(k, { code: code || '', name: nm || '', n: 0, w: 0, l: 0, t: 0, ret: 0, last: '', held: false }); return stocks.get(k); };
-    trips.forEach((t) => { const o = stockOf(t.code, t.name); o.n++; const w = winOf(t); if (w > 0) o.w++; else if (w < 0) o.l++; else o.t++; o.ret += t.return_pct || 0; if (t.d > o.last) o.last = t.d; if (t.name) o.name = t.name; });
+    const stockOf = (code, nm) => { const k = code || nm || '—'; if (!stocks.has(k)) stocks.set(k, { code: code || '', name: nm || '', n: 0, w: 0, l: 0, t: 0, ts: [], last: '', held: false }); return stocks.get(k); };
+    trips.forEach((t) => { const o = stockOf(t.code, t.name); o.n++; const w = winOf(t); if (w > 0) o.w++; else if (w < 0) o.l++; else o.t++; o.ts.push(t); if (t.d > o.last) o.last = t.d; if (t.name) o.name = t.name; });
     pos.forEach((p) => { const o = stockOf(p.code, p.name); o.held = true; });
+    stocks.forEach((o) => Object.assign(o, tally(o.ts, [])));  // ret＝照算法、sum＝每趟相加（平均每趟用）
     dData = { s, trips, pos, stocks: [...stocks.values()].sort((a, b) => ((b.held ? M.lastPosDate : '') || b.last).localeCompare((a.held ? M.lastPosDate : '') || a.last) || b.n - a.n) };
 
     // 一句話：最近一次出場的結果，和持倉狀況
@@ -1575,33 +1633,33 @@
       if ((w.unrealized_pct ?? 0) < 0) { add(' 檔，' + (w.name || w.code) + ' 跌最多 '); add(F.pct(w.unrealized_pct), 'n down'); add('。'); } else add(' 檔都在成本之上。');
     } else if (trips.length) add('目前沒有持倉。');
 
-    const ret = d3.sum(trips, (t) => t.return_pct || 0);
+    const TL = tally(trips, pos), ret = TL.ret;
     const W = trips.filter((t) => winOf(t) > 0).length, L = trips.filter((t) => winOf(t) < 0).length, T = trips.length - W - L;
     const lv = $('d-lead'); lv.textContent = F.pct(ret); lv.className = 'lead-v closing ' + F.tone(ret);
-    const ls = $('d-lead-s'); ls.replaceChildren(document.createTextNode('已實現，'), el('span', 'n', F.int(trips.length)), document.createTextNode(' 趟' + (dts.length ? '・' + F.day(dts[0]) + ' 到 ' + F.day(dts[dts.length - 1]) : '')));
+    const ls = $('d-lead-s'); ls.replaceChildren(document.createTextNode('已實現，'), el('span', 'n', F.int(trips.length)), document.createTextNode(' 趟' + (dts.length ? '・' + F.day(dts[0]) + ' 到 ' + F.day(dts[dts.length - 1]) : '')), el('span', 'hl algo', algoNote() + (TL.skip ? '・' + skipNote(TL.skip) : '')));
 
     const kv = $('d-kv'); kv.replaceChildren();
     const row = (label, value, tone, small) => { const d = el('div'); d.appendChild(el('dt', null, label)); const v = el('dd', tone || null, value); if (small) v.appendChild(el('small', null, small)); d.appendChild(v); kv.appendChild(d); };
-    const unr = d3.sum(pos, (p) => p.unrealized_pct || 0);
+    const unr = TL.unr;
     // 風控燈號放最上面：危險、需注意的一眼看到
     if (s.risk) { const d = el('div', 'kv-risk'); d.appendChild(el('dt', null, '風控')); const v = el('dd'); v.appendChild(riskTag(s.risk)); const sm = el('small'); s.risk.text.split(/(／(?=上限)|・)/).forEach((t, i) => sm.appendChild(i % 2 ? document.createTextNode(t) : el('span', 'nw', t))); v.appendChild(sm); d.appendChild(v); kv.appendChild(d); }
-    row('平均每趟', trips.length ? F.pct(ret / trips.length) : '—', trips.length ? F.tone(ret) : '', s.avgW != null || s.avgL != null ? `賺 ${s.avgW != null ? F.pct(s.avgW) : '—'}・賠 ${s.avgL != null ? F.pct(s.avgL) : '—'}` : '');
+    row('平均每趟', trips.length ? F.pct(TL.sum / trips.length) : '—', trips.length ? F.tone(TL.sum) : '', s.avgW != null || s.avgL != null ? `賺 ${s.avgW != null ? F.pct(s.avgW) : '—'}・賠 ${s.avgL != null ? F.pct(s.avgL) : '—'}` : '');
     row('勝率', trips.length ? F.rate(W / trips.length) : '—', '', trips.length ? `${W} 勝 ${L} 負${T ? ' ' + T + ' 平' : ''}` : '');
     row('獲利因子', trips.length ? (s.pf === Infinity ? '無虧損' : ratio(s.pf)) : '—', s.pf != null && s.pf !== Infinity ? (s.pf >= 1 ? 'up' : 'down') : '', s.payoff != null ? '賺賠比 ' + ratio(s.payoff) : '');
     row('連勝連敗', streakText(s.streak), s.streak ? (s.streak.w > 0 ? 'up' : 'down') : '', trips.length ? `最長 ${s.maxW} 連勝・${s.maxL} 連敗` : '');
     row('交易過的股票', F.int(dData.stocks.filter((o) => o.n).length), '', '檔');
     row('持倉', F.int(pos.length), '', pos.length ? '檔・未實現 ' + F.pct(unr) : '檔');
 
-    let c = 0; const cum = dts.map((d) => (c += byDay.get(d).r));
-    withPos(ls, ret, unr, pos.length, M.lastPosDate);
+    const cumS = cumOf(trips, dts, RET === 'wtd');
+    withPos(ls, TL.retP, pos.length, M.lastPosDate);
     // 期間從這支策略自己最後一個出場日往回算
     const dFrom = () => { if (range === 'all' || !dts.length) return null; const last = new Date(dts[dts.length - 1] + 'T00:00:00Z'); return isoOf(range === 'ytd' ? new Date(Date.UTC(last.getUTCFullYear(), 0, 1)) : d3.utcMonth.offset(last, range === '1m' ? -1 : -3)); };
     // 投組：每支成員自己的累積報酬疊成細線，看得出是誰貢獻的
-    const mLines = s.port ? s.members.filter((m) => m.n).map((m) => { const by = d3.rollup(trips.filter((t) => t.strategy === m.name), (v) => d3.sum(v, (t) => t.return_pct || 0), (t) => t.d); let a = 0; return { color: m.color, dash: m.dash, short: m.short, v: dts.map((d) => (a += by.get(d) || 0)) }; }) : [];
+    const mLines = s.port ? s.members.filter((m) => m.n && m.ret != null).map((m) => ({ color: m.color, dash: m.dash, short: m.short, ...cumOf(trips.filter((t) => t.strategy === m.name), dts, RET === 'wtd') })) : [];
     dChart = () => {
       renderRange();
-      plotF($('d-chart'), $('d-chart-empty'), { dates: dts, from: dFrom(), main: { v: cum, name: short }, lines: mLines, emptyText: '還沒有出場紀錄，第一趟出場後會畫出走勢。', label: short + ' 累積報酬走勢' + (mLines.length ? '，細線是成員 ' + mLines.map((l) => l.short).join('、') : ''), note: (ds) => `${FREQ[freq].bar} ${d3.sum(ds, (d) => byDay.get(d).n)} 趟` });
-      perfMeta($('d-perf-meta'), dts.length ? statsOf(dts, cum) : null);
+      plotF($('d-chart'), $('d-chart-empty'), { dates: s.ret == null ? [] : dts, from: dFrom(), main: { ...cumS, name: short }, lines: mLines, emptyText: s.ret == null ? '這個算法要用進場價，出場的趟都沒有進場價，畫不出走勢。' : '還沒有出場紀錄，第一趟出場後會畫出走勢。', label: short + ' 累積報酬走勢' + (mLines.length ? '，細線是成員 ' + mLines.map((l) => l.short).join('、') : ''), note: (ds) => `${FREQ[freq].bar} ${d3.sum(ds, (d) => byDay.get(d).n)} 趟` });
+      perfMeta($('d-perf-meta'), dts.length && s.ret != null ? statsOf(dts, cumS.v) : null);
     };
     dChart();
 
@@ -1651,11 +1709,11 @@
         td(tr, F.int(o.n), 'dsk');
         two(tr, o.n ? F.rate(o.w / o.n) : '—', o.n ? `${o.w}勝${o.l}負${o.t ? o.t + '平' : ''}` : null, 'dsk');
         td(tr, o.n ? F.pct(o.ret) : '—', 'dsk ' + (o.n ? F.tone(o.ret) : ''));
-        td(tr, o.n ? F.pct(o.ret / o.n) : '—', 'dsk ' + (o.n ? F.tone(o.ret) : ''));
+        td(tr, o.n ? F.pct(o.sum / o.n) : '—', 'dsk ' + (o.n ? F.tone(o.sum) : ''));
         td(tr, o.last ? F.day(o.last) : '—', 'dsk');
         const mc = el('td', 'mob l t two');
         const top = stockLine(o.code, o.name); if (o.held) top.appendChild(el('span', 'tag', '持倉中')); mc.appendChild(top);
-        mc.appendChild(el('span', 'sub', o.n ? `${o.n} 趟・${o.w}勝${o.l}負${o.t ? o.t + '平' : ''}・平均 ${F.pct(o.ret / o.n)}` : '還沒有出場'));
+        mc.appendChild(el('span', 'sub', o.n ? `${o.n} 趟・${o.w}勝${o.l}負${o.t ? o.t + '平' : ''}・平均 ${F.pct(o.sum / o.n)}` : '還沒有出場'));
         if (o.n) mc.appendChild(el('span', 'sub', '最近出場 ' + F.day(o.last)));
         tr.appendChild(mc);
         td(tr, o.n ? F.pct(o.ret) : '—', 'mob ' + (o.n ? F.tone(o.ret) : ''));
@@ -1705,12 +1763,12 @@
     if (cur) {
       const s = subj(cur); if (!s) return null;
       const trips = M.trips.filter(inSubj(s)), dts = [...new Set(trips.map((t) => t.d))].sort();
-      const byD = d3.rollup(trips, (v) => d3.sum(v, (t) => t.return_pct || 0), (t) => t.d); let c = 0;
-      return { title: s.short, sub: s.cat, dates: dts, v: dts.map((d) => (c += byD.get(d))), n: s.n, w: s.w, l: s.l, pf: s.pf, pos: s.pos, unr: s.unr, file: 'strategy' };
+      return { title: s.short, sub: s.cat, dates: dts, v: cumOf(trips, dts, RET === 'wtd').v, n: s.n, w: s.w, l: s.l, pf: s.pf, pos: s.pos, unr: s.unr, retP: s.retP, file: 'strategy' };
     }
     const k = M.kpi, W = d3.sum(M.strat, (s) => s.w), L = d3.sum(M.strat, (s) => s.l);
-    return { title: '總績效', sub: `${M.strat.filter((s) => s.n).length} 支策略有交易`, dates: M.dates, v: M.total, n: k.n, w: W, l: L, pf: k.pf, pos: k.pos, unr: k.unr, file: 'total' };
+    return { title: '總績效', sub: `${M.strat.filter((s) => s.n).length} 支策略有交易`, dates: M.dates, v: M.total.v, n: k.n, w: W, l: L, pf: k.pf, pos: k.pos, unr: k.unr, retP: k.retP, file: 'total' };
   };
+  const cardNote = () => (RET === 'wtd' ? '累積報酬＝總損益÷總投入（每趟以 1 張計），不是帳戶報酬率' : '累積報酬＝每趟報酬直接相加，不是帳戶報酬率');
   const drawCard = async (o) => {
     const Wc = 1080, Hc = 1350, P = 80, cv = document.createElement('canvas'); cv.width = Wc; cv.height = Hc;
     const c = cv.getContext('2d');
@@ -1718,10 +1776,10 @@
     const hs = highsOf(o.v);
     const tone = (v) => (v > 0 ? CARD.up : v < 0 ? CARD.down : CARD.text);
     const range = o.dates.length ? F.day(o.dates[0]) + ' – ' + F.day(o.dates[o.dates.length - 1]) : '';
-    const hl = '已實現 ' + F.int(o.n) + ' 趟' + (o.pos ? '・含持倉 ' + F.pct(end + o.unr) + (M.lastPosDate ? '（' + F.day(M.lastPosDate) + ' 收盤）' : '') : '');
+    const hl = '已實現 ' + F.int(o.n) + ' 趟' + (o.pos ? '・含持倉 ' + F.pct(RET === 'sum' ? end + o.unr : o.retP) + (M.lastPosDate ? '（' + F.day(M.lastPosDate) + ' 收盤）' : '') : '');
     const site = (location.host + location.pathname).replace(/\/(index\.html)?$/, '');
     const asof = o.dates.length ? o.dates[o.dates.length - 1].replace(/-/g, '/') : '';
-    const texts = ['QTW 策略', o.title, o.sub, '累積報酬', hl, '勝率最大回撤獲利因子趟數勝負', '累積報酬＝每趟報酬直接相加，不是帳戶報酬率', '截至收盤', range].join('');
+    const texts = ['QTW 策略', o.title, o.sub, '累積報酬', hl, '勝率最大回撤獲利因子趟數勝負', cardNote(), '截至收盤', range].join('');
     try { await Promise.all([document.fonts.load(`700 150px ${NUMF}`, F.pct(end) + '0123456789.%+−/–'), document.fonts.load(`600 44px ${TXTF}`, texts), document.fonts.load(`400 30px ${TXTF}`, texts), document.fonts.load(`700 50px ${SERIF}`, 'QTW 策略' + o.title)]); } catch (e) { /* 字型讀不到就用系統字 */ }
     const bg = c.createLinearGradient(0, 0, 0, Hc); bg.addColorStop(0, CARD.bg2); bg.addColorStop(1, CARD.bg);
     c.fillStyle = bg; c.fillRect(0, 0, Wc, Hc);
@@ -1765,7 +1823,7 @@
       txt(F.day(o.dates[0]), cx0, cy1 + 44, 24, CARD.faint, 400, NUMF);
       txt(F.day(o.dates[o.dates.length - 1]), cx1, cy1 + 44, 24, CARD.faint, 400, NUMF, 'right');
     }
-    txt('累積報酬＝每趟報酬直接相加，不是帳戶報酬率', P, 1268, 24, CARD.faint);
+    txt(cardNote(), P, 1268, 24, CARD.faint);
     if (asof) txt('截至 ' + asof + ' 收盤', P, 1304, 24, CARD.faint);
     txt(site, Wc - P, 1304, 24, CARD.faint, 400, NUMF, 'right');
     return cv;
@@ -1798,7 +1856,7 @@
   const picked = new Set();
   const pickSum = () => {
     const box = $('pick-sum'); box.replaceChildren();
-    const ts = M.trips.filter((t) => picked.has(t.strategy)), r = d3.sum(ts, (t) => t.return_pct || 0);
+    const ts = M.trips.filter((t) => picked.has(t.strategy)), r = tally(ts, []).ret;
     if (!picked.size) box.textContent = '勾選至少一支策略。';
     else box.append(`${picked.size} 支・${ts.length} 趟・累積 `, el('span', 'n ' + F.tone(r), F.pct(r)));
     $('pick-go').disabled = !picked.size;
@@ -1866,7 +1924,20 @@
   const openStrategy = (name) => { if (!cur) homeY = window.scrollY; trail.push(cur); location.hash = 's=' + encodeURIComponent(name); };
   const goBack = () => { if (trail.length) history.back(); else { history.replaceState(null, '', location.pathname + location.search); route(); } };
 
-  const renderAll = () => { if (!D) return; build(); renderFinding(); renderLead(); renderKpis(); renderToggles(); renderChart(); renderCalendar(); renderBubbles(); renderStrategies(); renderPositions(); renderTrips(); $('scope').textContent = `${M.strat.length} 支策略`; if (cur) renderDetail(); };
+  // 跟著算法換的說明文字（每筆相加時維持原本的字）
+  const applyAlgo = () => {
+    const w = RET === 'wtd';
+    $('foot-algo').textContent = w ? '累積報酬＝Σ(報酬×進場價) ÷ Σ進場價，每趟以 1 張計，用公開的進場價加權，不是實際投入金額，也不是帳戶報酬率；' : '累積報酬是每趟報酬直接相加，不是帳戶報酬率；';
+    $('foot-port').textContent = w ? '投組是把成員策略的趟合起來重算，總績效不重複計算。' : '投組是成員策略的每趟報酬相加，總績效不重複計算。';
+    $('d-foot-algo').textContent = w ? '累積報酬＝Σ(報酬×進場價) ÷ Σ進場價，每趟以 1 張計。' : '累積報酬是直接相加。';
+    $('cal-note').textContent = w ? '當天出場各趟的總損益÷總投入（每筆 1 張）' : '當天出場各趟報酬加總';
+    document.querySelectorAll('.avg-h').forEach((h) => { h.title = w ? '每趟報酬的平均（不受算法設定影響）' : '累積報酬 ÷ 趟數'; });
+    document.querySelectorAll('.ret-h').forEach((h) => { h.title = algoNote(); });
+    document.querySelectorAll('.algo-t').forEach((t) => { t.textContent = '・' + algoNote(); });
+    $('k-risk').closest('.kpi').title = '各策略離高點多少、連虧幾趟，和策略對照表設的上限比' + (w ? '（風控一律照每筆相加算）' : '');
+    document.querySelectorAll('#set-menu input[name="ret"]').forEach((i) => { i.checked = i.value === RET; });
+  };
+  const renderAll = () => { applyAlgo(); if (!D) return; build(); renderFinding(); renderLead(); renderKpis(); renderToggles(); renderChart(); renderCalendar(); renderBubbles(); renderStrategies(); renderPositions(); renderTrips(); $('scope').textContent = `${M.strat.length} 支策略`; if (cur) renderDetail(); };
 
   // 手機：手指放開後提示留著，點圖以外的地方才收起來
   document.addEventListener('pointerdown', (ev) => { if (!ev.target.closest('.chart, button.cal-d')) hiders.forEach((h) => h()); }, { passive: true });
@@ -1967,6 +2038,22 @@
     if (D) renderAll();
   });
   themeBtn();
+  // 設定：報酬率算法二選一。選了立刻重算，記在這台裝置；Esc、點外面、Tab 出去都會關
+  const setBtn = $('set-btn'), setMenu = $('set-menu'), setWrap = $('set-wrap');
+  const setOpen = (on, back) => {
+    setMenu.hidden = !on; setBtn.setAttribute('aria-expanded', String(on));
+    if (on) { const c = setMenu.querySelector('input:checked') || setMenu.querySelector('input'); if (c) c.focus(); } else if (back) setBtn.focus();
+  };
+  setBtn.addEventListener('click', () => setOpen(setMenu.hidden));
+  setMenu.addEventListener('change', (ev) => {
+    if (!ev.target.matches('input[name="ret"]') || ev.target.value === RET) return;
+    RET = ev.target.value === 'wtd' ? 'wtd' : 'sum'; store.set('qtw-ret', RET);
+    hiders.forEach((h) => h()); applyAlgo(); renderAll();
+  });
+  document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && !setMenu.hidden) { ev.preventDefault(); setOpen(false, true); } }, true);  // 先於「Esc 回上一層」
+  document.addEventListener('pointerdown', (ev) => { if (!setMenu.hidden && !setWrap.contains(ev.target)) setOpen(false); });
+  setWrap.addEventListener('focusout', (ev) => { if (!setMenu.hidden && ev.relatedTarget && !setWrap.contains(ev.relatedTarget)) setOpen(false); });
+  applyAlgo();
   // 走勢圖右邊的策略開關：預設收起，點「疊上策略線」才展開，記在這台裝置
   let sideOn = store.get('qtw-side') ?? Object.values(choice).some(Boolean);  // 沒選過：之前開過策略線就展開，線才有圖例
   const renderSide = () => { $('perf').classList.toggle('side-off', !sideOn); $('side-btn').setAttribute('aria-expanded', String(sideOn)); };
