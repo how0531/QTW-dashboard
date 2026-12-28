@@ -1,0 +1,9 @@
+scripts:
+  setup: node scripts/orca-vm/setup.cjs
+
+environmentRecipes:
+  - id: qtw-ssh
+    name: QTW (WSL Ubuntu SSH)
+    create: ./scripts/orca-vm/create.cmd
+    destroy: none
+    passEnv: [QTW_SSH_USER, QTW_SSH_PORT, QTW_SSH_IDENTITY, SSH_AUTH_SOCK, USERPROFILE, SystemRoot]
